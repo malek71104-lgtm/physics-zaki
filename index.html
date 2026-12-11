@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1730">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<title>فيزياء ذكي</title>
+<style>
+:root{
+  --bg:#0b1730; --card:#16294a; --card2:#1b335a; --line:#264271;
+  --text:#ffffff; --muted:#9db0cf; --cyan:#33b5d1; --green:#2fd27a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.7;
+}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:16px 16px 40px}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer}
+
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo-box{width:52px;height:52px;border-radius:14px;background:var(--card);color:var(--cyan);display:grid;place-items:center}
+.brand{font-size:1.3rem}
+.sub{color:var(--muted);font-size:.9rem}
+
+.hero{background:var(--card);border-radius:24px;padding:24px 20px}
+.tag{display:inline-block;background:rgba(47,210,122,.15);color:var(--green);padding:2px 14px;border-radius:999px;font-size:.9rem}
+.hero h2{font-size:1.9rem;line-height:1.5;margin:16px 0 10px}
+.hero p{color:var(--muted);font-size:1.05rem;margin-bottom:22px}
+.btn-main{width:100%;background:var(--cyan);color:#06222b;font-size:1.15rem;font-weight:700;padding:16px;border-radius:16px}
+.btn-main:active{transform:scale(.98)}
+
+.title{font-size:1.35rem;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.card{background:var(--card);border-radius:18px;padding:16px;text-align:right;display:flex;flex-direction:column;gap:2px;position:relative;min-height:128px}
+.card .ico{font-size:1.6rem;margin-bottom:6px}
+.card strong{font-size:1.05rem}
+.card small{color:var(--muted);font-size:.85rem;line-height:1.5}
+.card em{position:absolute;top:12px;left:12px;font-style:normal;font-size:.72rem;background:var(--line);color:var(--muted);padding:1px 8px;border-radius:999px}
+.card.soon{opacity:.6;cursor:default}
+
+.units{display:flex;flex-direction:column;gap:12px}
+.unit{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px;text-align:right;width:100%}
+.unit .num{width:48px;height:48px;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:1.3rem;font-weight:700;flex-shrink:0}
+.unit .txt{flex:1}
+.unit strong{display:block;font-size:1.1rem}
+.unit small{color:var(--muted)}
+.unit .arrow{color:var(--muted);font-size:1.3rem}
+.unit:active{background:var(--card2)}
+.note{color:var(--muted);font-size:.8rem;text-align:center;margin-top:16px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--cyan);color:#06222b;padding:10px 20px;border-radius:999px;font-weight:700}
+.view:not([hidden]){animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view:not([hidden]){animation:none}html{scroll-behavior:auto}}
+
+/* ---- الخطوة 2: صفحة الوحدة والدرس ---- */
+.crumbs{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.crumbs button,.crumbs span{background:none;color:var(--muted);font-size:.85rem;padding:0}
+.crumbs button:active{color:var(--cyan)}
+.title.big{font-size:1.9rem;margin-bottom:4px}
+.muted,.lname{color:var(--muted)}
+.lname{color:var(--cyan);font-size:1.1rem;font-weight:700;margin-bottom:16px}
+.progress{background:var(--card);border-radius:18px;padding:16px;margin:16px 0 22px}
+.prow{display:flex;justify-content:space-between;margin-bottom:10px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+#barFill{height:100%;width:0;background:var(--cyan);border-radius:99px;transition:width .4s}
+.unit.done .num{background:var(--green);color:#06222b}
+.quiz{display:block;width:100%;text-align:right;background:var(--card2);border-radius:18px;padding:18px;margin-top:14px}
+.quiz strong{display:block;font-size:1.1rem}.quiz small{color:var(--muted)}
+
+.box{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+.box h3{font-size:1.2rem;margin-bottom:12px;color:var(--cyan)}
+.box h4{font-size:1rem;margin-bottom:6px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:10px;align-items:center}
+.step span{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:.9rem;flex-shrink:0}
+.formula{margin:12px 0 16px;background:#0b1730;border:2px solid var(--cyan);border-radius:14px;padding:14px;text-align:center;font-size:1.6rem;font-weight:700;color:var(--cyan)}
+.example{background:var(--bg);border-radius:16px;padding:14px}
+.example .q{margin-bottom:12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:1.05rem;display:flex;gap:8px;align-items:center}
+.choice i{font-style:normal;color:var(--muted);font-size:.85rem}
+.choice.right{border-color:var(--green);background:rgba(47,210,122,.15)}
+.choice.wrong{border-color:#ff6b6b;background:rgba(255,107,107,.15)}
+.fb{font-weight:700;margin-bottom:10px}.fb.ok{color:var(--green)}.fb.no{color:#ff8f8f}
+.btn-sec{width:100%;background:var(--line);padding:12px;border-radius:12px;font-size:1rem}
+.solution{margin-top:12px}
+.sol{padding-right:20px;display:flex;flex-direction:column;gap:6px}
+.result{margin-top:12px;background:rgba(47,210,122,.15);color:var(--green);border-radius:12px;padding:12px;font-weight:700;text-align:center;font-size:1.15rem}
+.box.warn h3{color:#ffb54d}
+.mistake{border-top:1px solid var(--line);padding:12px 0}.mistake:first-of-type{border:0}
+.bad{color:#ff8f8f}.good{color:var(--green)}
+.rule{margin-top:6px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.95rem}
+.btn-main.is-done{background:var(--green)}
+[hidden]{display:none!important}
+
+/* ---- تبويبات الدرس ---- */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.tab{flex:1;white-space:nowrap;background:var(--card);color:var(--muted);padding:11px 12px;border-radius:999px;font-size:.95rem;font-weight:700}
+.tab.on{background:var(--cyan);color:#06222b}
+.box.empty{text-align:center;padding:36px 18px}
+.box.empty p:first-child{font-size:2rem}
+.box.empty h3{color:var(--text);margin:6px 0}
+
+/* ---- قوانين بدون أمثلة ---- */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.4;margin:0 4px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.unit-line{color:var(--muted);font-size:.95rem;margin-top:-6px}
+.formula sub{font-size:.6em}
+
+/* رموز: الحرف وتحته ص/غ/د */
+.sb{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin:0 2px}
+.sb small{font-size:.55em;margin-top:2px}
+.rt{border-top:3px solid currentColor;padding:2px 6px 0;margin-right:2px}
+
+/* ---- رموز بحرف أسفلها + الجذر + زر الرجوع ---- */
+.sb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:middle;margin:0 2px}
+.sb sub{font-size:.55em;line-height:1;margin-top:2px}
+.rad{display:inline-block;vertical-align:middle;line-height:1.15;border-top:2px solid currentColor;padding:0 4px;margin:0 2px}
+.rad>span{padding:0 4px}
+.back{display:inline-flex;background:var(--card);color:var(--text);padding:8px 18px;border-radius:999px;font-size:.95rem;margin-bottom:14px}
+.back:active{background:var(--card2)}
+
+/* ---- أمثلة بدون خيارات + تبويبات التدريب ---- */
+.use{background:rgba(51,181,209,.12);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.95rem}
+.stabs{display:flex;gap:8px;margin-bottom:12px}
+.stab{flex:1;background:var(--card);color:var(--muted);padding:10px;border-radius:12px;font-weight:700;border:2px solid transparent}
+.stab.on{color:var(--cyan);border-color:var(--cyan)}
+.formula.sm{font-size:1.25rem;margin:0 0 12px}
+.pq .btn-sec{margin-top:4px}
+sup{font-size:.7em}
+bdi{white-space:nowrap}
+.fr,.sb,.rad{white-space:nowrap}
+.formula.sm2{font-size:1.15rem;padding:12px 6px}
+.formula{overflow-x:auto}
+
+/* ---- اختبار التدريب بالاختيارات ---- */
+.qtop{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:8px}
+.qbar{height:8px;border-radius:99px;background:var(--line);margin-bottom:16px;overflow:hidden}
+.qbar div{height:100%;background:var(--cyan);transition:width .3s}
+.qq{font-size:1.15rem;font-weight:700;margin-bottom:14px}
+.qfb{background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0;border-right:4px solid var(--cyan)}
+.qfb b{display:block;margin-bottom:4px}.qfb.ok b{color:var(--green)}.qfb.no b{color:#ff8f8f}
+.scorebox{background:var(--card);border-radius:20px;padding:26px 16px;text-align:center;margin-bottom:16px}
+.bigscore{font-size:3.2rem;font-weight:800;color:var(--cyan);line-height:1.2}
+.revh{margin:6px 0 12px}
+.rev{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.rev .rq{color:#ff8f8f;font-weight:700;margin-bottom:6px}
+.btn-outline{width:100%;background:none;border:2px solid var(--cyan);color:var(--cyan);padding:14px;border-radius:16px;font-size:1.05rem;font-weight:700;margin-top:10px}
+
+.stabs{overflow-x:auto}
+.stab{flex:1 0 auto;white-space:nowrap;padding:10px 14px}
+
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<div id="installBar" hidden style="position:sticky;top:0;z-index:9999;background:#16294a;border-bottom:1px solid #264271;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));font-family:inherit;text-align:center;font-size:15px;line-height:1.7">
+  <div id="igMsg" hidden style="margin-bottom:8px;background:#33210b;border:1px solid #f0a53a;border-radius:10px;padding:8px">
+    أنت تفتح الرابط داخل إنستغرام. اضغط على النقاط الثلاث ⋮ ثم اختر <b>فتح في المتصفح</b> (Chrome) ليعمل التنزيل.
+  </div>
+  <div style="font-weight:700;margin-bottom:6px">حمّل تطبيق فيزياء ذكي على هاتفك</div>
+  <button id="installBtn" hidden style="background:#2fd27a;color:#06210f;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;margin:3px">تثبيت التطبيق</button>
+  <a id="apkBtn" href="physics-zaki.apk" download style="display:inline-block;background:#33b5d1;color:#04222b;border-radius:10px;padding:9px 16px;font-weight:700;text-decoration:none;margin:3px">تنزيل APK للأندرويد</a>
+  <button id="closeBar" style="background:transparent;color:#9db0cf;border:0;font:inherit;margin:3px">إغلاق</button>
+</div>
+
+<div class="app">
+
+  <header class="topbar">
+    <button class="logo-box" id="logoBtn" aria-label="العودة للرئيسية">
+      <svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5">
+        <ellipse cx="24" cy="24" rx="19" ry="8"/>
+        <ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(60 24 24)"/>
+        <ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(120 24 24)"/>
+        <circle cx="24" cy="24" r="2.5" fill="currentColor"/>
+      </svg>
+    </button>
+    <div>
+      <h1 class="brand">فيزياء ذكي</h1>
+      <p class="sub">منهج ثالث ثانوي – القسم العلمي</p>
+    </div>
+  </header>
+
+  <!-- الواجهة الأولى -->
+  <main id="welcome" class="view">
+    <section class="hero">
+      <span class="tag">رحلتك تبدأ هنا</span>
+      <h2>افهم الفيزياء، ولا تحفظ الحل فقط!</h2>
+      <p>تعلم القوانين، تدرب على المسائل، واكتشف أخطاءك خطوة بخطوة.</p>
+      <button class="btn-main" id="startBtn">ابدأ التعلم الآن ←</button>
+    </section>
+  </main>
+
+  <!-- الواجهة الثانية -->
+  <main id="home" class="view" hidden>
+    <button class="back" id="backHome">→ رجوع</button>
+    <h2 class="title">ماذا تريد أن تتعلم اليوم؟</h2>
+    <div class="grid">
+      <button class="card" id="unitsCard">
+        <span class="ico">📖</span><strong>الوحدات والدروس</strong><small>تعلم المنهج بالترتيب</small>
+      </button>
+      <button class="card soon" disabled>
+        <span class="ico">🧠</span><strong>مدرب المسائل</strong><small>تعلم كيف تحل بنفسك</small><em>قريباً</em>
+      </button>
+      <button class="card soon" disabled>
+        <span class="ico">🧮</span><strong>الآلة الحاسبة</strong><small>تدرب على العمليات العلمية</small><em>قريباً</em>
+      </button>
+      <button class="card soon" disabled>
+        <span class="ico">✅</span><strong>اختبر نفسك</strong><small>اختبر فهمك وتقدمك</small><em>قريباً</em>
+      </button>
+    </div>
+
+    <h2 class="title" id="unitsTitle">ابدأ من وحدات المنهج</h2>
+    <div id="unitsList" class="units"></div>
+    <p class="note">تصور مبدئي للتصميم – أسماء الوحدات ستضاف بعد مراجعة الكتاب</p>
+  </main>
+
+  <!-- صفحة الوحدة -->
+  <main id="unit" class="view" hidden>
+    <button class="back" id="backUnit">→ رجوع</button>
+    <nav class="crumbs"><button class="crumb-home">الرئيسية</button> / <button class="crumb-home">الوحدات</button> / <span id="crumbUnit">الوحدة الأولى</span></nav>
+    <h2 class="title big" id="unitTitle"></h2>
+    <p class="muted" id="unitDesc"></p>
+    <div class="progress"><div class="prow"><strong>تقدمك في الوحدة</strong><span id="pct">0%</span></div><div class="bar"><div id="barFill"></div></div></div>
+    <h2 class="title">دروس الوحدة</h2>
+    <div id="lessonsList" class="units"></div>
+    <button class="quiz" id="quizBtn"><strong>📋 اختبار الوحدة الأولى</strong><small>اختبر نفسك بعد إكمال الدروس.</small></button>
+  </main>
+
+  <!-- صفحة الدرس -->
+  <main id="lesson" class="view" hidden>
+    <button class="back" id="backLesson">→ رجوع</button>
+    <nav class="crumbs"><button class="crumb-home">الرئيسية</button> / <button id="lessonCrumbUnit"></button></nav>
+    <h2 class="title big" id="lessonTitle"></h2>
+    <p class="lname" id="lessonName"></p>
+    <div id="lessonBody"></div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script>
+// بيانات المنهج: هنا تضاف الوحدات والدروس لاحقاً (النص من ملف الدرس كما هو)
+const units = [
+  { id: 1, title: "الوحدة 1", full: "الوحدة الأولى",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [
+      { id: 1, title: "الدرس الأول", name: "كمية التحرك الخطي", ready: true },
+      { id: 2, title: "الدرس الثاني", name: "التصادم في بعدين", ready: true },
+      { id: 3, title: "الدرس الثالث", name: "الصواريخ ذاتية الدفع", ready: true },
+      { id: 4, title: "الدرس الرابع", name: "سرعة الإفلات", ready: true },
+      { id: 5, title: "الدرس الخامس", name: "السرعة المدارية للقمر الصناعي", ready: true },
+      { id: 6, title: "الدرس السادس", name: "كمية التحرك الزاوي", ready: true },
+      { id: 7, title: "الدرس السابع", name: "حركة المقذوفات", ready: true }
+    ] },
+  { id: 2, title: "الوحدة 2", full: "الوحدة الثانية",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [ { id: 1, title: "الدرس الأول", name: "مولد الدينامو", ready: true },
+      { id: 2, title: "الدرس الثاني", name: "القيمة الفعالة للتيار المتردد", ready: true },
+      { id: 3, title: "الدرس الثالث", name: "دائرة المكثف", ready: true },
+      { id: 4, title: "الدرس الرابع", name: "توصيل المكثفات", ready: true },
+      { id: 5, title: "الدرس الخامس", name: "المفاعلة الحثية", ready: true },
+      { id: 6, title: "الدرس السادس", name: "توصيل الملفات", ready: true },
+      { id: 7, title: "الدرس السابع", name: "المعاوقة", ready: true },
+      { id: 8, title: "الدرس الثامن", name: "دائرة الرنين", ready: true } ] },
+  { id: 3, title: "الوحدة 3", full: "الوحدة الثالثة",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [ { id: 1, title: "الدرس الأول", name: "طريقة التكبير بالقاعدة المشتركة", ready: true },
+      { id: 2, title: "الدرس الثاني", name: "طريقة التكبير بالباعث المشترك", ready: true } ] },
+  { id: 4, title: "الوحدة 4", full: "الوحدة الرابعة",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [ { id: 1, title: "الدرس الأول", name: "الردار", ready: true } ] },
+  { id: 5, title: "الوحدة 5", full: "الوحدة الخامسة",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [ { id: 1, title: "الدرس الأول", name: "الحسابات النظرية", ready: true },
+      { id: 2, title: "الدرس الثاني", name: "كمية التحرك الزاوي للإلكترون", ready: true },
+      { id: 3, title: "الدرس الثالث", name: "كمية الطاقة الممتصة أو المشعة", ready: true } ] },
+  { id: 6, title: "الوحدة 6", full: "الوحدة السادسة",
+    desc: "شرح مبسط – أمثلة محلولة – تدريبات – اختبار",
+    lessons: [ { id: 1, title: "الدرس الأول", name: "جهد الإيقاف", ready: true },
+      { id: 2, title: "الدرس الثاني", name: "تفسير أينشتاين", ready: true },
+      { id: 3, title: "الدرس الثالث", name: "الأشعة السينية", ready: true } ] }
+];
+
+const lessonContent = {
+  "1-1": {
+    laws: [
+      { title: "القانون الأول: كمية التحرك",
+        steps: [["المعطيات", "الكتلة + السرعة"], ["المطلوب", "كمية التحرك"]],
+        formula: "كت = ك × ع",
+        example: {
+          q: "جسم كتلته 600 جرام يتحرك بسرعة 8 م/ث. كمية تحركه تساوي ......... كجم.م/ث",
+          choices: ["48", "4.8", "4800", "0.48"], correct: 1,
+          solution: [["المعطيات", "ك = 600 جرام، نحولها إلى كجم: 600 ÷ 1000 = 0.6 كجم، وع = 8 م/ث"],
+                     ["المطلوب", "كت"], ["القانون", "كت = ك × ع"], ["التعويض", "كت = 0.6 × 8"]],
+          result: "كت = 4.8 كجم.م/ث" } },
+      { title: "القانون الثاني: السرعة من كمية التحرك",
+        steps: [["المعطيات", "كمية التحرك + الكتلة"], ["المطلوب", "السرعة"]],
+        formula: "ع = كت ÷ ك",
+        example: {
+          q: "قذيفة تنطلق بزاوية مع الأفق، وكمية تحركها 1800 كجم.م/ث وكتلتها 4 كجم. السرعة التي انطلقت بها تساوي ......... م/ث",
+          choices: ["45", "7200", "450", "4500"], correct: 2,
+          solution: [["المعطيات", "كت = 1800 كجم.م/ث، وك = 4 كجم"],
+                     ["المطلوب", "ع"], ["القانون", "ع = كت ÷ ك"], ["التعويض", "ع = 1800 ÷ 4"]],
+          result: "ع = 450 م/ث" } }
+    ],
+    mistakes: [
+      { title: "نسيان تحويل الجرام إلى كجم",
+        wrong: "600 × 8 = 4800",
+        right: "600 ÷ 1000 = 0.6 كجم، ثم 0.6 × 8 = 4.8 كجم.م/ث",
+        rule: "الكتلة بالجرام تُقسم على 1000 قبل التعويض." },
+      { title: "الظن أن نيوتن.ث وحدة مختلفة عن كجم.م/ث",
+        info: "الوحدتان متساويتان: نيوتن.ث = كجم.م/ث.",
+        rule: "إذا جاءت كمية التحرك بنيوتن.ث في السؤال، تعامل معها كأنها كجم.م/ث وعوّض مباشرة." }
+    ]
+  }
+};
+
+const frac = (a, b) => '<span class="fr"><span>' + a + '</span><span>' + b + '</span></span>';
+
+// رمز مع حرف أسفله (مثل كت وتحتها ص)
+const S = (b, s) => '<span class="sb">' + b + '<sub>' + s + '</sub></span>';
+const L = (x) => '<bdi dir="ltr">' + x + '</bdi>'; // يحفظ ترتيب الرموز اللاتينية من اليمين
+const rad = (x) => '<span class="rad">√<span>' + x + '</span></span>';
+
+lessonContent["1-3"] = { laws: [
+  { title: "القانون 1",
+    formula: "Δ" + S("كت", "ص") + " = −Δ" + S("كت", "غ") + "<br>" + S("ك", "ص") + " × " + S("ع", "ص") + " = " + S("ك", "غ") + " × " + S("ع", "غ") },
+  { title: "القانون 2: قوة دفع الصاروخ",
+    formula: S("ق", "د") + " = " + frac(S("ك", "غ") + " × " + S("ع", "غ"), "ز"), unit: "نيوتن" },
+  { title: "القانون 3: وزن الصاروخ",
+    formula: "و = " + S("ك", "ص") + " × د", unit: "نيوتن" },
+  { title: "القانون 4: القوة التي يصعد بها الصاروخ لأعلى (القوة المحصلة)",
+    formula: "ق = " + S("ق", "د") + " − و", unit: "نيوتن" },
+  { title: "القانون 5: كمية تحرك الصاروخ",
+    formula: S("كت", "ص") + " = " + S("ك", "ص") + " × " + S("ع", "ص"), unit: "كجم.م/ث" },
+  { title: "القانون 6: العجلة التي يصعد بها الصاروخ",
+    formula: "جـ = " + frac("ق", S("ك", "ص")), unit: "م/ث²" }
+] };
+
+lessonContent["1-6"] = { laws: [
+  { title: "القانون 1: حساب التردد",
+    steps: [["المعطيات", "عدد الدورات + الزمن بالثواني"], ["المطلوب", "التردد (f)"]],
+    formula: "f = " + frac("عدد الدورات", "الزمن بالثواني") },
+  { title: "القانون 2: السرعة الزاوية بدلالة التردد",
+    steps: [["المعطيات", "التردد (f)"], ["المطلوب", "السرعة الزاوية (ω)"]],
+    formula: L("ω") + " = " + L("2") + " " + L("π") + " " + L("f"), note: "π = " + frac("22", "7") },
+  { title: "القانون 3: السرعة الخطية بدلالة السرعة الزاوية",
+    steps: [["المعطيات", "السرعة الزاوية (ω) + نصف القطر (نق)"], ["المطلوب", "السرعة الخطية (ع)"]],
+    formula: "ع = ω × نق", note: "نق = نصف القطر" },
+  { title: "القانون 4: القصور الذاتي الدوراني",
+    steps: [["المعطيات", "كتلة الجسم (ك) + نصف قطر مداره (نق)"], ["المطلوب", "القصور الذاتي (I)"]],
+    formula: "I = ك × نق²", unit: "كجم.م²" },
+  { title: "القانون 5: كمية التحرك الزاوي",
+    steps: [["المعطيات", "القصور الذاتي (I) + السرعة الزاوية (ω)"], ["المطلوب", "كمية التحرك الزاوي"]],
+    formula: S("كت", "زاوي") + " = " + L("I") + " × " + L("ω") + " = ك × ع × نق", unit: "كجم.م²/ث" },
+  { title: "القانون 6: السرعة الزاوية بدلالة كمية التحرك الزاوي",
+    steps: [["المعطيات", "كمية التحرك الزاوي + القصور الذاتي (I)"], ["المطلوب", "السرعة الزاوية (ω)"]],
+    formula: L("ω") + " = " + frac(S("كت", "زاوي"), L("I")), unit: "ر/ث" }
+] };
+
+// ---- الدرس السادس: أمثلة وتدريب اختيارات (القوانين 1 و3 و4 و6) ----
+(function () {
+  const C = lessonContent["1-6"], kz = S("كت", "زاوي");
+  const SOL = (a, b, c, e) => [["المعطيات", a], ["المطلوب", b], ["القانون", c], ["التعويض", e]];
+  const base = "عجلة كتلتها 8 كجم ونصف قطرها 3 م، فإذا كانت كمية تحركها الزاوي 432 كجم.م²/ث احسب: ";
+  const dat = "ك = 8 كجم ، نق = 3 م ، " + kz + " = 432 كجم.م²/ث";
+  C.laws[0].example = { label: "مثال (1)", q: "عجلة تدور بسرعة 900 دورة / دقيقة فإن ترددها ......... هيرتز.",
+    solution: SOL("عدد الدورات = 900 دورة ، ز = دقيقة = 60 ث", "التردد (f)", "f = " + frac("عدد الدورات", "الزمن بالثواني"), "f = " + frac("900", "60")),
+    result: "f = 15 هيرتز" };
+  C.laws[2].example = { label: "مثال (3)", q: base + "السرعة الخطية.",
+    solution: SOL(dat + " ، I = ك × نق² = 8 × 9 = 72 كجم.م² ، ω = " + kz + " ÷ I = 432 ÷ 72 = 6 ر/ث", "السرعة الخطية (ع)", "ع = ω × نق", "ع = 6 × 3"),
+    result: "ع = 18 م/ث" };
+  C.laws[3].example = { label: "مثال (4)", q: base + "عزم القصور الذاتي الزاوي.",
+    solution: SOL(dat, "القصور الذاتي (I)", "I = ك × نق²", "I = 8 × 3² = 8 × 9"),
+    result: "I = 72 كجم.م²" };
+  C.laws[5].example = { label: "مثال (6)", q: base + "السرعة الزاوية.",
+    solution: SOL(dat + " ، I = ك × نق² = 8 × 9 = 72 كجم.م²", "السرعة الزاوية (ω)", "ω = " + kz + " ÷ I", "ω = 432 ÷ 72"),
+    result: "ω = 6 ر/ث" };
+  const pk = () => { const k = rndPick([2, 4, 5, 8, 10]), n = rndPick([1, 2, 3, 4]), w = rndPick([2, 5, 6, 10]), I = k * n * n, K = I * w;
+    return { k: k, n: n, w: w, I: I, K: K, q: "عجلة كتلتها " + k + " كجم ونصف قطرها " + n + " م، فإذا كانت كمية تحركها الزاوي " + K + " كجم.م²/ث فإن " }; };
+  const d6 = (o) => "ك = " + o.k + " كجم ، نق = " + o.n + " م ، " + kz + " = " + o.K + " كجم.م²/ث";
+  const g1 = () => { const n = rndPick([600, 900, 1200, 1500, 1800, 2400, 3000]), a = n / 60;
+    return mkQ("عجلة تدور بسرعة " + n + " دورة / دقيقة فإن ترددها ......... هيرتز", "f = " + n + " ÷ 60 = " + a + " هيرتز", a, [n, n * 60, a * 2], void 0,
+      SOL("عدد الدورات = " + n + " دورة ، ز = دقيقة = 60 ث", "التردد (f)", "f = " + frac("عدد الدورات", "الزمن بالثواني"), "f = " + frac(String(n), "60")), "f = " + a + " هيرتز"); };
+  const g3 = () => { const o = pk(), a = o.w * o.n;
+    return mkQ(o.q + "السرعة الخطية تساوي ......... م/ث", "ع = ω × نق = " + o.w + " × " + o.n + " = " + a + " م/ث", a, [o.w / o.n, o.w + o.n, o.I], void 0,
+      SOL(d6(o) + " ، I = ك × نق² = " + o.k + " × " + (o.n * o.n) + " = " + o.I + " كجم.م² ، ω = " + kz + " ÷ I = " + o.K + " ÷ " + o.I + " = " + o.w + " ر/ث", "السرعة الخطية (ع)", "ع = ω × نق", "ع = " + o.w + " × " + o.n), "ع = " + a + " م/ث"); };
+  const g4 = () => { const o = pk();
+    return mkQ(o.q + "عزم القصور الذاتي الزاوي يساوي ......... كجم.م²", "I = ك × نق² = " + o.k + " × " + (o.n * o.n) + " = " + o.I + " كجم.م²", o.I, [o.k * o.n, 2 * o.k * o.n, o.I + o.k], void 0,
+      SOL(d6(o), "القصور الذاتي (I)", "I = ك × نق²", "I = " + o.k + " × " + o.n + "² = " + o.k + " × " + (o.n * o.n)), "I = " + o.I + " كجم.م²"); };
+  const g6 = () => { const o = pk();
+    return mkQ(o.q + "السرعة الزاوية تساوي ......... ر/ث", "ω = " + kz + " ÷ I = " + o.K + " ÷ " + o.I + " = " + o.w + " ر/ث", o.w, [o.K / (o.k * o.n), o.K / o.k, o.w * 2], void 0,
+      SOL(d6(o) + " ، I = ك × نق² = " + o.k + " × " + (o.n * o.n) + " = " + o.I + " كجم.م²", "السرعة الزاوية (ω)", "ω = " + kz + " ÷ I", "ω = " + o.K + " ÷ " + o.I), "ω = " + o.w + " ر/ث"); };
+  C.practice = [[0, g1], [2, g3], [3, g4], [5, g6]].map((x) => ({ title: "القانون " + (x[0] + 1), formula: C.laws[x[0]].formula, gen: x[1] }));
+})();
+
+// ---- الدرس الرابع: سرعة الإفلات (قوانين + أمثلة + تدريب) ----
+const SOL = (a, b, c, e, f) => [["المعطيات", a], ["المطلوب", b], ["القانون", c], ["التعويض", e]];
+lessonContent["1-4"] = {
+  laws: [
+    { title: "القانون 1", formula: "ع = " + rad("2 د نق"),
+      example: { label: "مثال (1)",
+        q: "احسب سرعة الإفلات من الجاذبية الأرضية علماً بأن نصف قطر الأرض 6.36 × 10<sup>6</sup> م وعجلة الجاذبية الأرضية 9.8 م/ث².",
+        solution: SOL("نق = 6.36 × 10<sup>6</sup> م ، د = 9.8 م/ث²", "ع (سرعة الإفلات) = ؟", "ع = " + rad("2 د نق"),
+          "ع = " + rad("2 × 9.8 × 6.36 × 10<sup>6</sup>")),
+        result: "ع = 11.2 × 10<sup>3</sup> م/ث = 11.2 كم/ث" } },
+    { title: "القانون 2: نصف القطر", formula: "نق = " + frac("ع²", "2 د"),
+      example: { label: "مثال (2)",
+        q: "إذا علمت أن عجلة الجاذبية على سطح القمر هي سدس عجلة الجذب الأرضي وسرعة الإفلات من القمر (2.4) كم/ث فاحسب نصف قطر القمر.",
+        solution: [["المعطيات", "ع = 2.4 كم/ث = 2.4 × 10<sup>3</sup> م/ث ، د القمر = د الأرض ÷ 6 = 9.8 ÷ 6 = 1.63 م/ث²"],
+          ["المطلوب", "نق القمر"], ["القانون", "ع = " + rad("2 د نق")],
+          ["بتربيع الطرفين للتخلص من الجذر", "ع² = 2 د نق ← (2.4 × 10<sup>3</sup>)² = 2 × 1.63 × نق"],
+          ["بقسمة الطرفين على معامل نق", "نق = (2.4 × 10<sup>3</sup>)² ÷ (2 × 1.63) = 5.76 × 10<sup>6</sup> ÷ 3.26"]],
+        result: "نق القمر = 1.76 × 10<sup>6</sup> م = 1.76 × 10<sup>3</sup> كم" } }
+  ],
+  practice: [
+    { title: "القانون الأول", formula: "ع = " + rad("2 د نق"), questions: [
+      { q: "كوكب نصف قطره 4 × 10<sup>6</sup> م وعجلة الجاذبية على سطحه 8 م/ث². احسب سرعة الإفلات منه.",
+        solution: SOL("نق = 4 × 10<sup>6</sup> م ، د = 8 م/ث²", "سرعة الإفلات (ع)", "ع = " + rad("2 د نق"), "ع = " + rad("2 × 8 × 4 × 10<sup>6</sup>") + " = " + rad("64 × 10<sup>6</sup>")),
+        result: "ع = 8000 م/ث = 8 كم/ث" },
+      { q: "كوكب نصف قطره 2.25 × 10<sup>6</sup> م وعجلة الجاذبية على سطحه 2 م/ث². احسب سرعة الإفلات منه.",
+        solution: SOL("نق = 2.25 × 10<sup>6</sup> م ، د = 2 م/ث²", "سرعة الإفلات (ع)", "ع = " + rad("2 د نق"), "ع = " + rad("2 × 2 × 2.25 × 10<sup>6</sup>") + " = " + rad("9 × 10<sup>6</sup>")),
+        result: "ع = 3000 م/ث = 3 كم/ث" },
+      { q: "جسم سماوي نصف قطره 5 × 10<sup>6</sup> م وعجلة الجاذبية على سطحه 10 م/ث². احسب سرعة الإفلات منه.",
+        solution: SOL("نق = 5 × 10<sup>6</sup> م ، د = 10 م/ث²", "سرعة الإفلات (ع)", "ع = " + rad("2 د نق"), "ع = " + rad("2 × 10 × 5 × 10<sup>6</sup>") + " = " + rad("100 × 10<sup>6</sup>")),
+        result: "ع = 10000 م/ث = 10 كم/ث" } ] },
+    { title: "القانون الثاني", formula: "نق = " + frac("ع²", "2 د"), questions: [
+      { q: "سرعة الإفلات من سطح جسم سماوي 3 كم/ث وعجلة الجاذبية على سطحه 2 م/ث². احسب نصف قطره.",
+        solution: SOL("ع = 3 كم/ث = 3 × 10<sup>3</sup> م/ث ، د = 2 م/ث²", "نصف القطر (نق)", "نق = " + frac("ع²", "2 د"), "نق = " + frac("(3 × 10<sup>3</sup>)²", "2 × 2") + " = " + frac("9 × 10<sup>6</sup>", "4")),
+        result: "نق = 2.25 × 10<sup>6</sup> م = 2.25 × 10<sup>3</sup> كم" },
+      { q: "سرعة الإفلات من سطح كوكب 5 كم/ث وعجلة الجاذبية على سطحه 5 م/ث². احسب نصف قطره.",
+        solution: SOL("ع = 5 كم/ث = 5 × 10<sup>3</sup> م/ث ، د = 5 م/ث²", "نصف القطر (نق)", "نق = " + frac("ع²", "2 د"), "نق = " + frac("(5 × 10<sup>3</sup>)²", "2 × 5") + " = " + frac("25 × 10<sup>6</sup>", "10")),
+        result: "نق = 2.5 × 10<sup>6</sup> م = 2.5 × 10<sup>3</sup> كم" },
+      { q: "سرعة الإفلات من سطح كوكب 8 كم/ث وعجلة الجاذبية على سطحه 8 م/ث². احسب نصف قطره.",
+        solution: SOL("ع = 8 كم/ث = 8 × 10<sup>3</sup> م/ث ، د = 8 م/ث²", "نصف القطر (نق)", "نق = " + frac("ع²", "2 د"), "نق = " + frac("(8 × 10<sup>3</sup>)²", "2 × 8") + " = " + frac("64 × 10<sup>6</sup>", "16")),
+        result: "نق = 4 × 10<sup>6</sup> م = 4 × 10<sup>3</sup> كم" } ] }
+  ]
+};
+
+// ---- الدرس الرابع: اختيارات لأسئلة التدريب (الحل كما هو) ----
+(function () {
+  const sp = (m, e) => m + " × 10<sup>" + e + "</sup> كم";
+  const D = [
+    [["8 كم/ث", ["64 كم/ث", "4 كم/ث", "16 كم/ث"], 1], ["3 كم/ث", ["9 كم/ث", "1.5 كم/ث", "6 كم/ث"], 0], ["10 كم/ث", ["100 كم/ث", "5 كم/ث", "20 كم/ث"], 2]],
+    [[sp("2.25", 3), [sp("4.5", 3), sp("2.25", 6), sp("9", 3)], 2], [sp("2.5", 3), [sp("5", 3), sp("2.5", 6), sp("1.25", 3)], 1], [sp("4", 3), [sp("8", 3), sp("4", 6), sp("2", 3)], 3]]
+  ];
+  lessonContent["1-4"].practice.forEach((g, i) => g.questions.forEach((q, k) => {
+    const d = D[i][k], ch = d[1].slice(); ch.splice(d[2], 0, d[0]);
+    q.choices = ch; q.correct = d[2];
+  }));
+})();
+
+// ---- الدرس الخامس: السرعة المدارية للقمر الصناعي ----
+lessonContent["1-5"] = { laws: [
+  { title: "القانون 1: حساب نصف قطر المدار",
+    steps: [["المعطيات", "نصف قطر الأرض (نق ر) + ارتفاع القمر عن سطح الأرض (ل)"], ["المطلوب", "نصف قطر المدار (نق م)"]],
+    formula: S("نق", "م") + " = " + S("نق", "ر") + " + ل", note: "نق ر = نصف قطر الأرض" },
+  { title: "القانون 2: حساب ارتفاع القمر عن سطح الأرض",
+    steps: [["المعطيات", "نصف قطر المدار (نق م) + نصف قطر الأرض (نق ر)"], ["المطلوب", "ارتفاع القمر (ل)"]],
+    formula: "ل = " + S("نق", "م") + " − " + S("نق", "ر"), note: "نق ر = نصف قطر الأرض" },
+  { title: "القانون 3: طول المسار الدائري للقمر الصناعي",
+    steps: [["المعطيات", "نصف قطر المدار (نق م)"], ["المطلوب", "طول المسار الدائري"]],
+    formula: "طول المسار الدائري = " + L("2") + " " + L("π") + " " + S("نق", "م"), note: "π = " + frac("22", "7") },
+  { small: true, title: "القانون 4: السرعة المدارية بدلالة نصف قطر المدار",
+    steps: [["المعطيات", "ثابت الجذب العام (ج) + كتلة الأرض (ك ر) + نصف قطر المدار (نق م)"], ["المطلوب", "السرعة المدارية (ع)"]],
+    formula: S("ع", "مدارية") + " = " + rad(frac("ج × " + S("ك", "ر"), S("نق", "م"))), note: "ك ر = كتلة الأرض ، ج = ثابت الجذب العام" },
+  { small: true, title: "القانون 5: نصف قطر المدار بدلالة السرعة المدارية",
+    steps: [["المعطيات", "ثابت الجذب العام (ج) + كتلة الأرض (ك ر) + السرعة المدارية (ع)"], ["المطلوب", "نصف قطر المدار (نق م)"]],
+    formula: S("نق", "م") + " = " + frac("ج × " + S("ك", "ر"), S("ع", "مدارية") + "²"), note: "ك ر = كتلة الأرض ، ج = ثابت الجذب العام" },
+  { small: true, title: "القانون 6: السرعة المدارية بدلالة الزمن الدوري",
+    steps: [["المعطيات", "طول المسار الدائري + الزمن الدوري (ز)"], ["المطلوب", "السرعة المدارية (ع)"]],
+    formula: S("ع", "مدارية") + " = " + frac("طول المسار الدائري", "ز") + " = " + frac(L("2") + " " + L("π") + " " + S("نق", "م"), "ز") },
+  { small: true, title: "القانون 7: الزمن الدوري للقمر الصناعي",
+    steps: [["المعطيات", "نصف قطر المدار (نق م) + السرعة المدارية (ع)"], ["المطلوب", "الزمن الدوري (ز)"]],
+    formula: S("ز", "دوري") + " = " + frac(L("2") + " " + L("π") + " " + S("نق", "م"), S("ع", "مدارية")), note: "π = " + frac("22", "7") },
+  { small: true, title: "القانون 8: نصف قطر المدار بدلالة الزمن الدوري",
+    steps: [["المعطيات", "السرعة المدارية (ع) + الزمن الدوري (ز)"], ["المطلوب", "نصف قطر المدار (نق م)"]],
+    formula: S("نق", "م") + " = " + frac(S("ع", "مدارية") + " × " + S("ز", "دوري"), L("2") + " " + L("π")), note: "نحوّل الزمن الدوري إلى ثوانٍ (الساعة = 3600 ث)" }
+] };
+
+// ---- الدرس الخامس: أمثلة وتدريب اختيارات (القوانين 2 و3 و4 و5 و7 و8) ----
+(function () {
+  const C = lessonContent["1-5"], vm = S("ع", "مدارية"), nm = S("نق", "م"), nr = S("نق", "ر"), kr = S("ك", "ر"), zd = S("ز", "دوري");
+  const dat = kr + " = 6 × 10<sup>24</sup> كجم ، ج = 6.67 × 10<sup>−11</sup> نيوتن.م²/كجم²";
+  const dq = "علماً بأن: ك ر = 6 × 10<sup>24</sup> كجم ، ج = 6.67 × 10<sup>−11</sup> نيوتن.م²/كجم²";
+  const GK = "(6.67 × 10<sup>−11</sup> × 6 × 10<sup>24</sup>)";
+  C.laws[1].example = { label: "مثال (2)", q: "احسب ارتفاع قمر صناعي عن سطح الأرض إذا كانت سرعة دورانه (6) كم/ث. " + dq + " ، نق ر = 6400 كم.",
+    solution: SOL("ع = 6 كم/ث = 6000 م/ث ، " + dat + " ، " + nr + " = 6400 كم", "ارتفاع القمر (ل)", nm + " = " + frac("ج × " + kr, vm + "²") + " ثم ل = " + nm + " − " + nr,
+      nm + " = " + frac(GK, "(6000)²") + " = " + frac("4.002 × 10<sup>14</sup>", "3.6 × 10<sup>7</sup>") + " = 11117000 م = 11117 كم ، ل = 11117 − 6400"),
+    result: "ل = 4717 كم" };
+  C.laws[2].example = { label: "مثال (3)", q: "قمر صناعي يدور حول الأرض بمدار دائري نصف قطره 7000 كم، بزمن قدره (2.5) ساعة. احسب: أ- طول المحيط الدائري للقمر (π = 22/7).",
+    solution: SOL(nm + " = 7000 كم", "طول المحيط الدائري", "طول المحيط = 2 π " + nm, "طول المحيط = 2 × " + frac("22", "7") + " × 7000"),
+    result: "طول المحيط = 44000 كم" };
+  C.laws[3].example = { label: "مثال (4)", q: "أوجد السرعة المدارية لقمر صناعي يدور حول الأرض على ارتفاع (200) كم من سطحها. " + dq + " ، نق ر = 6400 كم.",
+    solution: SOL("ل = 200 كم ، " + dat + " ، " + nm + " = ل + " + nr + " = 200 + 6400 = 6600 كم = 6.6 × 10<sup>6</sup> م", "السرعة المدارية (ع)", vm + " = " + rad(frac("ج × " + kr, nm)),
+      vm + " = " + rad(frac(GK, "6.6 × 10<sup>6</sup>")) + " = " + rad("6.06 × 10<sup>7</sup>") + " ≈ 7787 م/ث"),
+    result: vm + " ≈ 7787 م/ث = 7.8 كم/ث" };
+  C.laws[4].example = { label: "مثال (5)", q: "احسب نصف قطر مدار قمر صناعي إذا كانت سرعة دورانه (6) كم/ث. " + dq + ".",
+    solution: SOL("ع = 6 كم/ث = 6000 م/ث ، " + dat, "نصف قطر المدار (" + nm + ")", nm + " = " + frac("ج × " + kr, vm + "²"),
+      nm + " = " + frac(GK, "(6000)²") + " = " + frac("4.002 × 10<sup>14</sup>", "3.6 × 10<sup>7</sup>") + " = 11117000 م"),
+    result: nm + " = 11117 كم" };
+  C.laws[6].example = { label: "مثال (7)", q: "أوجد الزمن الدوري لقمر صناعي يدور حول الأرض على ارتفاع (200) كم من سطحها. " + dq + " ، نق ر = 6400 كم ، π = 22/7.",
+    solution: SOL(nm + " = 200 + 6400 = 6600 كم = 6.6 × 10<sup>6</sup> م ، " + vm + " ≈ 7787 م/ث (من القانون 4)", "الزمن الدوري (" + zd + ")", zd + " = " + frac("2 π " + nm, vm),
+      zd + " = " + frac("2 × " + frac("22", "7") + " × 6.6 × 10<sup>6</sup>", "7787") + " ≈ 5328 ث"),
+    result: zd + " ≈ 5328 ث ≈ 89 دقيقة ≈ 1.5 ساعة" };
+  C.laws[7].example = { label: "مثال (8)", q: "على أي ارتفاع يمكن وضع قمر صناعي بحيث تكون سرعته (3) كم/ث، وزمنه الدوري 11 ساعة. (علماً بأن نق ر = 6400 كم ، π = 22/7)",
+    solution: SOL("ع = 3 كم/ث ، ز = 11 × 3600 = 39600 ث ، " + nr + " = 6400 كم", "الارتفاع (ل)", nm + " = " + frac(vm + " × " + zd, "2 π") + " ثم ل = " + nm + " − " + nr,
+      nm + " = " + frac("3 × 39600", "2 × " + frac("22", "7")) + " = 18900 كم ، ل = 18900 − 6400"),
+    result: "ل = 12500 كم" };
+
+  const JK = 4.002e14, sp = (v) => Math.round(JK / Math.pow(v * 1000, 2) / 1000);
+  const same = (v) => "علماً بأن ك ر = 6 × 10<sup>24</sup> كجم ، ج = 6.67 × 10<sup>−11</sup> نيوتن.م²/كجم²";
+  const gnd = (v) => { const nq = sp(v), X = Math.pow(v * 1000, 2);
+    return [nq, "نق م = " + frac(GK, "(" + (v * 1000) + ")²") + " = " + frac("4.002 × 10<sup>14</sup>", String(X)) + " = " + nq + " كم تقريباً"]; };
+  const g2 = () => { const v = rndPick([4, 5, 6, 7]), r = gnd(v), L = r[0] - 6400;
+    return mkQ("قمر صناعي يدور حول الأرض بسرعة " + v + " كم/ث، " + same() + " ، نق ر = 6400 كم. فإن ارتفاعه عن سطح الأرض يساوي ......... كم تقريباً", "ل = نق م − نق ر = " + r[0] + " − 6400 = " + L + " كم", L, [r[0], r[0] + 6400, Math.round(L / 2)], void 0,
+      SOL("ع = " + v + " كم/ث = " + (v * 1000) + " م/ث ، " + dat + " ، " + nr + " = 6400 كم", "ارتفاع القمر (ل)", nm + " = " + frac("ج × " + kr, vm + "²") + " ثم ل = " + nm + " − " + nr, r[1] + " ، ل = " + r[0] + " − 6400"), "ل = " + L + " كم"); };
+  const g3 = () => { const r = rndPick([3500, 7000, 10500, 14000, 21000, 28000, 35000]), a = 44 * r / 7;
+    return mkQ("قمر صناعي يدور حول الأرض بمدار دائري نصف قطره " + r + " كم (π = 22/7). فإن طول المحيط الدائري للقمر يساوي ......... كم", "طول المحيط = 2 × 22/7 × " + r + " = " + a + " كم", a, [22 * r / 7, 2 * r, 88 * r / 7], void 0,
+      SOL(nm + " = " + r + " كم", "طول المحيط الدائري", "طول المحيط = 2 π " + nm, "طول المحيط = 2 × " + frac("22", "7") + " × " + r), "طول المحيط = " + a + " كم"); };
+  const g4 = () => { const l = rndPick([100, 200, 300, 400, 600, 1000]), nq = 6400 + l, mv = Math.round(Math.sqrt(JK / (nq * 1000))), a = Math.round(mv / 100) / 10;
+    return mkQ("أوجد السرعة المدارية لقمر صناعي يدور حول الأرض على ارتفاع " + l + " كم من سطحها. " + same() + " ، نق ر = 6400 كم. السرعة المدارية تساوي ......... كم/ث تقريباً", "ع ≈ " + mv + " م/ث ≈ " + a + " كم/ث", a, [Math.round(a * a * 10) / 10, Math.round((a + 1) * 10) / 10, Math.round(a / 2 * 10) / 10], void 0,
+      SOL("ل = " + l + " كم ، " + dat + " ، " + nm + " = ل + " + nr + " = " + l + " + 6400 = " + nq + " كم = " + nq + " × 10<sup>3</sup> م", "السرعة المدارية (ع)", vm + " = " + rad(frac("ج × " + kr, nm)),
+        vm + " = " + rad(frac(GK, nq + " × 10<sup>3</sup>")) + " = " + rad(String(Math.round(JK / (nq * 1000)))) + " ≈ " + mv + " م/ث"), vm + " ≈ " + mv + " م/ث = " + a + " كم/ث"); };
+  const g5 = () => { const v = rndPick([4, 5, 6, 7]), r = gnd(v);
+    return mkQ("احسب نصف قطر مدار قمر صناعي إذا كانت سرعة دورانه " + v + " كم/ث، " + same() + ". نصف قطر المدار يساوي ......... كم تقريباً", "نق م ≈ " + r[0] + " كم", r[0], [r[0] - 6400, r[0] + 6400, Math.round(r[0] / 2)], void 0,
+      SOL("ع = " + v + " كم/ث = " + (v * 1000) + " م/ث ، " + dat, "نصف قطر المدار (" + nm + ")", nm + " = " + frac("ج × " + kr, vm + "²"), r[1]), nm + " ≈ " + r[0] + " كم"); };
+  const g7 = () => { const q = rndPick([7000, 14000, 21000]), v = rndPick([4, 5, 8, 10]), a = 44 * q / 7 / v;
+    return mkQ("قمر صناعي يدور حول الأرض بمدار نصف قطره " + q + " كم وسرعته المدارية " + v + " كم/ث (π = 22/7). فإن زمنه الدوري يساوي ......... ثانية", "ز = 2π نق م ÷ ع = " + (44 * q / 7) + " ÷ " + v + " = " + a + " ث", a, [a / 2, 2 * q / v, 44 * q / 7], void 0,
+      SOL(nm + " = " + q + " كم ، " + vm + " = " + v + " كم/ث", "الزمن الدوري (" + zd + ")", zd + " = " + frac("2 π " + nm, vm), zd + " = " + frac("2 × " + frac("22", "7") + " × " + q, String(v)) + " = " + frac(String(44 * q / 7), String(v))), zd + " = " + a + " ث"); };
+  const g8 = () => { const v = rndPick([2, 3, 4, 5]), k = rndPick([1, 2]), z = 11 * k, nq = 6300 * v * k, L = nq - 6400;
+    return mkQ("على أي ارتفاع يمكن وضع قمر صناعي بحيث تكون سرعته " + v + " كم/ث وزمنه الدوري " + z + " ساعة. (علماً بأن نق ر = 6400 كم ، π = 22/7) الارتفاع يساوي ......... كم", "نق م = " + nq + " كم ← ل = " + nq + " − 6400 = " + L + " كم", L, [nq, nq + 6400, Math.round(L / 2)], void 0,
+      SOL("ع = " + v + " كم/ث ، ز = " + z + " × 3600 = " + (z * 3600) + " ث ، " + nr + " = 6400 كم", "الارتفاع (ل)", nm + " = " + frac(vm + " × " + zd, "2 π") + " ثم ل = " + nm + " − " + nr,
+        nm + " = " + frac(v + " × " + (z * 3600), "2 × " + frac("22", "7")) + " = " + nq + " كم ، ل = " + nq + " − 6400"), "ل = " + L + " كم"); };
+  C.practice = [[1, g2], [2, g3], [3, g4], [4, g5], [6, g7], [7, g8]].map((x) => ({ title: "القانون " + (x[0] + 1), formula: C.laws[x[0]].formula, gen: x[1] }));
+})();
+
+// ---- الدرس السابع: حركة المقذوفات (الحركة الرأسية) ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const v0 = S("ع", "."), vy = S("ع", "ص"), fy = S("ف", "ص"), h2 = frac("1", "2");
+  const F = [
+    vy + " = " + v0 + " − د ز",
+    "ز = " + frac(v0, "د"),
+    vy + "² = " + v0 + "² − 2 د " + fy,
+    fy + " = " + frac(v0 + "²", "2 د"),
+    fy + " = " + v0 + " ز − " + h2 + " د ز²"
+  ];
+  const T = ["القانون 1", "القانون 2: زمن الذروة", "القانون 3", "القانون 4: أقصى ارتفاع (ذروة القذف)", "القانون 5"];
+  const G = "د = 10 م/ث²", Q = "قُذف جسم رأسياً إلى أعلى بسرعة ";
+  const A = [
+    (v, t) => ({ q: Q + v + " م/ث، باعتبار " + G + ". أوجد سرعته بعد " + t + " ثانية من القذف.",
+      solution: SOL(v0 + " = " + v + " م/ث ، ز = " + t + " ث ، " + G, "السرعة بعد " + t + " ث (" + vy + ")", F[0], vy + " = " + v + " − 10 × " + t + " = " + v + " − " + (10 * t)),
+      result: vy + " = " + (v - 10 * t) + " م/ث" }),
+    (v) => ({ q: Q + v + " م/ث، باعتبار " + G + ". أوجد زمن وصوله إلى أقصى ارتفاع (الذروة).",
+      solution: SOL(v0 + " = " + v + " م/ث ، " + G, "زمن الذروة (ز)", F[1], "ز = " + frac(v, "10")),
+      result: "ز = " + nf(v / 10) + " ث" }),
+    (v, h, a, b, c, r) => ({ q: Q + v + " م/ث، باعتبار " + G + ". أوجد سرعته عندما يصل إلى ارتفاع " + h + " م.",
+      solution: SOL(v0 + " = " + v + " م/ث ، " + fy + " = " + h + " م ، " + G, "السرعة عند هذا الارتفاع (" + vy + ")", F[2],
+        vy + "² = (" + v + ")² − 2 × 10 × " + h + " = " + a + " − " + b + " = " + c),
+      result: vy + "² = " + c + " ← " + vy + " = " + rad(c) + " = " + r + " م/ث" }),
+    (v) => ({ q: Q + v + " م/ث، باعتبار " + G + ". أوجد أقصى ارتفاع يصل إليه (ذروة القذف).",
+      solution: SOL(v0 + " = " + v + " م/ث ، " + G, "أقصى ارتفاع (" + fy + ")", F[3], fy + " = " + frac("(" + v + ")²", "2 × 10") + " = " + frac(String(v * v), "20")),
+      result: fy + " = " + nf(v * v / 20) + " م" }),
+    (v, t) => ({ q: Q + v + " م/ث، باعتبار " + G + ". أوجد ارتفاعه بعد " + t + " ثانية من القذف.",
+      solution: SOL(v0 + " = " + v + " م/ث ، ز = " + t + " ث ، " + G, "الارتفاع بعد " + t + " ث (" + fy + ")", F[4],
+        fy + " = " + v + " × " + t + " − " + h2 + " × 10 × (" + t + ")² = " + (v * t) + " − " + (5 * t * t)),
+      result: fy + " = " + (v * t - 5 * t * t) + " م" })
+  ];
+  const E = [A[0](30, 2), A[1](40), A[2](30, 25, 900, 500, 400, 20), A[3](30), A[4](30, 2)];
+  const GN = [
+    () => { const v = rndPick([40, 50, 60, 70]), t = rndPick([1, 2, 3]), a = v - 10 * t;
+      return mkQ(Q + v + " م/ث (" + G + "). سرعته بعد " + t + " ثانية من القذف تساوي ......... م/ث",
+        vy + " = " + v0 + " − د ز = " + v + " − 10 × " + t + " = " + a + " م/ث", a, [v + 10 * t, 10 * t, a + 10], void 0, SOL(v0 + " = " + v + " م/ث ، ز = " + t + " ث ، " + G, "السرعة بعد " + t + " ث (" + vy + ")", F[0], vy + " = " + v + " − 10 × " + t + " = " + v + " − " + (10 * t)), vy + " = " + a + " م/ث"); },
+    () => { const v = rndPick([20, 30, 40, 50, 60, 70, 80]), a = v / 10;
+      return mkQ(Q + v + " م/ث (" + G + "). زمن وصوله إلى أقصى ارتفاع يساوي ......... ث",
+        "ز = " + v0 + " ÷ د = " + v + " ÷ 10 = " + nf(a) + " ث", a, [v * 10, v, a * 2], void 0, SOL(v0 + " = " + v + " م/ث ، " + G, "زمن الذروة (ز)", F[1], "ز = " + frac(v, "10")), "ز = " + nf(a) + " ث"); },
+    () => { const p = rndPick([[30, 25, 20], [40, 60, 20], [50, 80, 30], [20, 15, 10], [30, 40, 10], [40, 75, 10], [60, 100, 40], [50, 105, 20]]), v = p[0], h = p[1], r = p[2];
+      return mkQ(Q + v + " م/ث (" + G + "). سرعته عندما يصل إلى ارتفاع " + h + " م تساوي ......... م/ث",
+        vy + "² = " + v0 + "² − 2 د " + fy + " = " + (v * v) + " − 2 × 10 × " + h + " = " + (v * v) + " − " + (20 * h) + " = " + (r * r) + " ← " + vy + " = " + r + " م/ث", r, [r * r, r * 2, r + 10], void 0, SOL(v0 + " = " + v + " م/ث ، " + fy + " = " + h + " م ، " + G, "السرعة عند هذا الارتفاع (" + vy + ")", F[2], vy + "² = (" + v + ")² − 2 × 10 × " + h + " = " + (v * v) + " − " + (20 * h) + " = " + (r * r)), vy + "² = " + (r * r) + " ← " + vy + " = " + rad(r * r) + " = " + r + " م/ث"); },
+    () => { const v = rndPick([10, 20, 30, 40, 50, 60]), a = v * v / 20;
+      return mkQ(Q + v + " م/ث (" + G + "). أقصى ارتفاع يصل إليه يساوي ......... م",
+        fy + " = " + v0 + "² ÷ 2 د = " + (v * v) + " ÷ 20 = " + nf(a) + " م", a, [v * v / 10, v * v / 2, v / 2], void 0, SOL(v0 + " = " + v + " م/ث ، " + G, "أقصى ارتفاع (" + fy + ")", F[3], fy + " = " + frac("(" + v + ")²", "2 × 10") + " = " + frac(String(v * v), "20")), fy + " = " + nf(a) + " م"); },
+    () => { const v = rndPick([30, 40, 50, 60]), t = rndPick([1, 2, 3, 4]), a = v * t - 5 * t * t;
+      return mkQ(Q + v + " م/ث (" + G + "). ارتفاعه بعد " + t + " ثانية من القذف يساوي ......... م",
+        fy + " = " + v0 + " ز − ½ د ز² = " + v + " × " + t + " − ½ × 10 × " + t + "² = " + (v * t) + " − " + (5 * t * t) + " = " + a + " م", a, [v * t, v * t + 5 * t * t, 5 * t * t], void 0, SOL(v0 + " = " + v + " م/ث ، ز = " + t + " ث ، " + G, "الارتفاع بعد " + t + " ث (" + fy + ")", F[4], fy + " = " + v + " × " + t + " − " + h2 + " × 10 × (" + t + ")² = " + (v * t) + " − " + (5 * t * t)), fy + " = " + a + " م"); }
+  ];
+  const N = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"];
+  lessonContent["1-7"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة الثانية - الدرس الأول: مولد الدينامو ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const ok2 = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
+  const eM = S("ق", "ع"), eL = S("ق", "ل"), eF = S("ق", "ف");
+  const w = L("ω"), th = L("θ"), pi = L("π"), f = L("f");
+  const F = [
+    eM + " = ن س ب " + w + " ، " + w + " = 2" + pi + " " + f,
+    eL + " = " + eM + " جا " + th,
+    eL + " = " + eM + " جا " + th + " ، " + th + " = " + w + " ز = 2" + pi + " " + f + " ز",
+    th + " = 2" + pi + " × عدد الدورات ، " + eL + " = " + eM + " جا " + th,
+    eF + " = " + frac(eM, rad("2"))
+  ];
+  const T = [
+    "القانون 1: النهاية العظمى للقوة الدافعة المتولدة",
+    "القانون 2: القيمة اللحظية للقوة الدافعة بعد دوران الملف زاوية",
+    "القانون 3: القيمة اللحظية للقوة الدافعة بعد زمن من بدء الدوران",
+    "القانون 4: القوة الدافعة بعد دوران الملف عدداً من الدورات",
+    "القانون 5: القيمة الفعالة للقوة الدافعة"
+  ];
+  const SIN = { 0: 0, 30: 0.5, 90: 1, 150: 0.5, 180: 0, 360: 0 };
+  const fv = (x) => " " + nf(x) + " فولت";
+  const emax = (N, l, wd, B, rpm) => Math.round(N * (l / 100) * (wd / 100) * B * 2 * (22 / 7) * (rpm / 60) * 1e6) / 1e6;
+
+  const A0 = (N, l, wd, B, rpm) => {
+    const A = Math.round(l * wd) / 1e4, fr = rpm / 60, r = emax(N, l, wd, B, rpm);
+    return {
+      solution: SOL("ن = " + N + " لفة ، الطول = " + l + " سم = " + nf(l / 100) + " م ، العرض = " + wd + " سم = " + nf(wd / 100) + " م ، ب = " + nf(B) + " تسلا ، السرعة = " + rpm + " دورة/دقيقة",
+        "النهاية العظمى للقوة الدافعة (" + eM + ")", F[0],
+        "س = " + nf(l / 100) + " × " + nf(wd / 100) + " = " + nf(A) + " م² ← " + f + " = " + rpm + " ÷ 60 = " + nf(fr) + " هرتز ← " + w + " = 2 × " + frac("22", "7") + " × " + nf(fr) + " = " + frac(nf(44 * fr), "7") +
+        " ← " + eM + " = " + N + " × " + nf(A) + " × " + nf(B) + " × " + frac(nf(44 * fr), "7")),
+      result: eM + " =" + fv(r)
+    };
+  };
+  const A1 = (em, a) => {
+    const r = r2(em * SIN[a]);
+    return {
+      solution: SOL(eM + " = " + nf(em) + " فولت ، الزاوية " + th + " = " + a + "°", "القيمة اللحظية للقوة الدافعة (" + eL + ")", F[1],
+        eL + " = " + nf(em) + " × جا " + a + "° = " + nf(em) + " × " + nf(SIN[a]) + " = " + nf(r)),
+      result: eL + " =" + fv(r)
+    };
+  };
+  const A2 = (em, rpm, t) => {
+    const fr = rpm / 60, a = Math.round(2 * fr * t * 180 * 1e6) / 1e6, r = r2(em * SIN[a]);
+    return {
+      solution: SOL(eM + " = " + nf(em) + " فولت ، السرعة = " + rpm + " دورة/دقيقة ، ز = " + nf(t) + " ث", "القيمة اللحظية للقوة الدافعة (" + eL + ")", F[2],
+        f + " = " + rpm + " ÷ 60 = " + nf(fr) + " هرتز ← " + th + " = 2" + pi + " × " + nf(fr) + " × " + nf(t) + " × " + frac("180", pi) + " = 2 × " + nf(fr) + " × " + nf(t) + " × 180 = " + a + "° ← " +
+        eL + " = " + nf(em) + " × جا " + a + "° = " + nf(em) + " × " + nf(SIN[a]) + " = " + nf(r)),
+      result: eL + " =" + fv(r)
+    };
+  };
+  const A3 = (em, n, d) => {
+    const a = Math.round(360 * n / d * 1e6) / 1e6, r = r2(em * SIN[a]);
+    return {
+      solution: SOL(eM + " = " + nf(em) + " فولت ، عدد الدورات = " + frac(String(n), String(d)) + " دورة", "القوة الدافعة اللحظية (" + eL + ")", F[3],
+        th + " = 2" + pi + " × " + frac(String(n), String(d)) + " × " + frac("180", pi) + " = 2 × 180 × " + frac(String(n), String(d)) + " = " + a + "° ← " +
+        eL + " = " + nf(em) + " × جا " + a + "° = " + nf(em) + " × " + nf(SIN[a]) + " = " + nf(r)),
+      result: eL + " =" + fv(r)
+    };
+  };
+  const A4 = (em) => {
+    const r = r2(em / 1.414);
+    return {
+      solution: SOL(eM + " = " + nf(em) + " فولت ، " + rad("2") + " = 1.414", "القيمة الفعالة للقوة الدافعة (" + eF + ")", F[4],
+        eF + " = " + frac(nf(em), rad("2")) + " = " + frac(nf(em), "1.414")),
+      result: eF + " =" + fv(r)
+    };
+  };
+
+  const PRE = "ملف مستطيل طوله 20 سم وعرضه 10 سم وعدد لفاته 200 لفة يدور حول محور موازي لطوله بسرعة منتظمة بمعدل 300 دورة في الدقيقة في مجال مغناطيسي منتظم كثافة فيضه 0.035 تسلا";
+  const EM = " وكانت النهاية العظمى لقوته الدافعة 4.4 فولت";
+  const E = [
+    Object.assign({ q: PRE + ". أوجد النهاية العظمى للقوة الدافعة المتولدة (π = " + frac("22", "7") + ")." }, A0(200, 20, 10, 0.035, 300)),
+    Object.assign({ q: PRE + "،" + EM + ". أوجد القيمة اللحظية للقوة الدافعة بعد دوران الملف زاوية مقدارها 30°." }, A1(4.4, 30)),
+    Object.assign({ q: PRE + "،" + EM + ". أوجد القيمة اللحظية للقوة الدافعة بعد زمن مقداره 0.1 ث من بدء دوران الملف." }, A2(4.4, 300, 0.1)),
+    Object.assign({ q: PRE + "،" + EM + ". أوجد القوة الدافعة الكهربية بعد دوران الملف " + frac("1", "12") + " دورة." }, A3(4.4, 1, 12)),
+    Object.assign({ q: PRE + "،" + EM + ". أوجد القيمة الفعالة للقوة الدافعة الكهربية (" + rad("2") + " = 1.414)." }, A4(4.4))
+  ];
+
+  // مجموعات أرقام نظيفة
+  const pool1 = [];
+  [100, 200, 300, 400, 500].forEach((N) => [[20, 10], [10, 10], [20, 5], [30, 10], [40, 10], [50, 20]].forEach((d) => [0.035, 0.07, 0.105].forEach((B) => [120, 180, 240, 300, 600].forEach((rpm) => {
+    const r = emax(N, d[0], d[1], B, rpm);
+    if (ok2(r) && r >= 0.5 && r <= 500) pool1.push([N, d[0], d[1], B, rpm, r]);
+  }))));
+  const pool3 = [];
+  [60, 120, 180, 240, 300, 360, 480, 600].forEach((rpm) => [0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5].forEach((t) => {
+    const a = Math.round(2 * (rpm / 60) * t * 180 * 1e6) / 1e6;
+    if (a === 30 || a === 90 || a === 150 || a === 180) pool3.push([rpm, t, a]);
+  }));
+  const emPool = [2.2, 4.4, 6.6, 8.8, 11, 12, 20, 24, 40, 60, 100, 220];
+  const frPool = [[1, 12], [1, 4], [5, 12], [1, 2]];
+  const wr = (em, r) => [em, em * 2, em / 2, r2(em * 0.866)];
+
+  const GN = [
+    () => { const p = rndPick(pool1), N = p[0], l = p[1], wd = p[2], B = p[3], rpm = p[4], r = p[5], A = l * wd / 1e4, o = A0(N, l, wd, B, rpm);
+      return mkQ("ملف مستطيل طوله " + l + " سم وعرضه " + wd + " سم وعدد لفاته " + N + " لفة يدور بسرعة منتظمة بمعدل " + rpm + " دورة في الدقيقة في مجال مغناطيسي كثافة فيضه " + nf(B) + " تسلا (π = 22/7). النهاية العظمى للقوة الدافعة المتولدة تساوي ......... فولت",
+        "س = " + nf(A) + " م² ، f = " + rpm + " ÷ 60 = " + nf(rpm / 60) + " هرتز ، ق ع = ن س ب × 2π f = " + nf(r) + " فولت", r, [r2(r * 7 / 44), r * 2, r * 60, r / 2], void 0,
+        o.solution, o.result); },
+    () => { const em = rndPick(emPool), a = rndPick([30, 90, 150]), r = r2(em * SIN[a]), o = A1(em, a);
+      return mkQ("ملف يدور في مجال مغناطيسي منتظم والنهاية العظمى لقوته الدافعة " + nf(em) + " فولت. قيمتها اللحظية بعد دوران الملف زاوية مقدارها " + a + "° تساوي ......... فولت",
+        "ق ل = ق ع جا θ = " + nf(em) + " × جا " + a + "° = " + nf(em) + " × " + nf(SIN[a]) + " = " + nf(r) + " فولت", r, wr(em, r), void 0, o.solution, o.result); },
+    () => { const em = rndPick(emPool), p = rndPick(pool3), rpm = p[0], t = p[1], a = p[2], r = r2(em * SIN[a]), o = A2(em, rpm, t);
+      return mkQ("ملف يدور بسرعة منتظمة بمعدل " + rpm + " دورة في الدقيقة في مجال مغناطيسي منتظم والنهاية العظمى لقوته الدافعة " + nf(em) + " فولت. قيمتها اللحظية بعد " + nf(t) + " ث من بدء الدوران تساوي ......... فولت",
+        "f = " + rpm + " ÷ 60 = " + nf(rpm / 60) + " هرتز ، θ = " + a + "° ، ق ل = " + nf(em) + " × جا " + a + "° = " + nf(r) + " فولت", r, wr(em, r), void 0, o.solution, o.result); },
+    () => { const em = rndPick(emPool), q = rndPick(frPool), n = q[0], d = q[1], a = 360 * n / d, r = r2(em * SIN[a]), o = A3(em, n, d);
+      return mkQ("ملف يدور في مجال مغناطيسي منتظم والنهاية العظمى لقوته الدافعة " + nf(em) + " فولت. قوته الدافعة بعد دوران الملف " + frac(String(n), String(d)) + " دورة تساوي ......... فولت",
+        "θ = 360° × " + n + "/" + d + " = " + a + "° ، ق ل = " + nf(em) + " × جا " + a + "° = " + nf(r) + " فولت", r, wr(em, r), void 0, o.solution, o.result); },
+    () => { const x = rndPick([5, 10, 15, 20, 25, 50]), em = Math.round(x * 1.414 * 100) / 100, o = A4(em);
+      return mkQ("ملف يدور في مجال مغناطيسي منتظم والنهاية العظمى لقوته الدافعة " + nf(em) + " فولت. قيمتها الفعالة (√2 = 1.414) تساوي ......... فولت",
+        "ق ف = ق ع ÷ √2 = " + nf(em) + " ÷ 1.414 = " + nf(x) + " فولت", x, [x * 2, r2(em / 2), em, r2(x / 2)], void 0, o.solution, o.result); }
+  ];
+  const N = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"];
+  lessonContent["2-1"] = {
+    laws: F.map((fm, i) => ({ title: T[i], formula: fm, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((fm, i) => ({ title: "القانون " + N[i], formula: fm, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثاني (الوحدة 2): القيمة الفعالة للتيار المتردد ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const tA = S("ت", "ع"), tF = S("ت", "ف"), tL = S("ت", "ل"), w = L("ω");
+  const F = [
+    tA + " = " + tF + " × " + rad("2"),
+    tL + " = " + tA + " جا " + w + " ز"
+  ];
+  const T = ["القانون 1: الشدة العظمى", "القانون 2: الشدة اللحظية"];
+  const Q1 = "تيار متردد قيمته الفعالة ", Q2 = "تيار متردد شدته العظمى ";
+  const ang = (f, zt, ang) => w + " ز = 2 × 180° × " + f + " × " + zt + " = " + ang + "°";
+  const A = [
+    (v, r) => ({ q: Q1 + v + " أمبير. أوجد شدته العظمى.",
+      solution: SOL(tF + " = " + v + " أمبير", "الشدة العظمى (" + tA + ")", F[0], tA + " = " + v + " × " + rad("2")),
+      result: tA + " = " + r + " أمبير" }),
+    (a) => ({ q: "تيار متردد قيمته الفعالة 6 أمبير وتردده 100 هرتز. أوجد شدته اللحظية بعد " + frac("1", "400") + " ثانية من بدء دوران ملف مولده.",
+      solution: SOL(tA + " = " + a + " أمبير ، f = 100 هرتز ، ز = " + frac("1", "400") + " ث", "الشدة اللحظية (" + tL + ")", F[1],
+        "نوجد الزاوية أولاً:<br>" + ang("100", frac("1", "400"), 90) + "<br>" + tL + " = " + a + " × جا 90° = " + a + " × 1"),
+      result: tL + " = " + a + " أمبير" })
+  ];
+  const E = [A[0](6, "8.49"), A[1]("8.49")];
+  const GN = [
+    () => { const v = rndPick([2, 3, 4, 5, 6, 7, 8, 10]), a = r2(v * Math.SQRT2);
+      return mkQ(Q1 + v + " أمبير. شدته العظمى تساوي ......... أمبير",
+        tA + " = " + tF + " × √2 = " + v + " × 1.414 = " + nf(a) + " أمبير", a, [v * 2, r2(v / Math.SQRT2), v], void 0,
+        SOL(tF + " = " + v + " أمبير", "الشدة العظمى (" + tA + ")", F[0], tA + " = " + v + " × " + rad("2") + " = " + v + " × 1.414"), tA + " = " + nf(a) + " أمبير"); },
+    () => { const I = rndPick([4, 6, 8, 10, 12, 20]), f = rndPick([50, 100, 200, 300, 400]), k = rndPick([4, 12]), g = k === 4 ? 90 : 30, a = k === 4 ? I : I / 2;
+      const zt = frac("1", String(k * f));
+      const wr = k === 4 ? [I / 2, I * 2, I / 4] : [I, I * 2, I / 4];
+      return mkQ(Q2 + I + " أمبير وتردده " + f + " هرتز. شدته اللحظية بعد " + frac("1", String(k * f)) + " ثانية من بدء دوران الملف تساوي ......... أمبير",
+        w + " ز = 2 × 180° × " + f + " × 1/" + (k * f) + " = " + g + "° ، " + tL + " = " + I + " × جا " + g + "° = " + nf(a) + " أمبير", a, wr, void 0,
+        SOL(tA + " = " + I + " أمبير ، f = " + f + " هرتز ، ز = " + zt + " ث", "الشدة اللحظية (" + tL + ")", F[1],
+          "نوجد الزاوية أولاً:<br>" + ang(String(f), zt, g) + "<br>" + tL + " = " + I + " × جا " + g + "°"), tL + " = " + nf(a) + " أمبير"); }
+  ];
+  const N = ["الأول", "الثاني"];
+  lessonContent["2-2"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, note: i === 1 ? w + " = 2 π f" : void 0, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثالث (الوحدة 2): دائرة المكثف ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const X = S("م", "سع"), f = L("f"), pi = L("π"), e6 = "10<sup>−6</sup>", e5 = "10<sup>−5</sup>";
+  const F = [
+    X + " = " + frac("1", "2 " + pi + " " + f + " سع"),
+    "سع = " + frac("1", "2 " + pi + " " + f + " " + X)
+  ];
+  const T = ["القانون 1: المفاعلة السعوية", "القانون 2: سعة المكثف"];
+  const note1 = "عند التحويل من ميكروفاراد إلى فاراد نضرب في " + e6 + "<br>وعند التحويل من فاراد إلى ميكروفاراد نضرب في 10<sup>6</sup>";
+  const A = [
+    (c, fr, r) => ({ q: "مكثف سعته " + c + " ميكروفاراد، يتصل بمصدر تيار متردد تردده " + fr + " هرتز. أوجد المفاعلة السعوية.",
+      solution: SOL("سع = " + c + " ميكروفاراد = " + c + " × " + e6 + " فاراد ، " + f + " = " + fr + " هرتز", "المفاعلة السعوية (" + X + ")", F[0],
+        X + " = " + frac("1", "2 × " + pi + " × " + fr + " × " + c + " × " + e6)),
+      result: X + " = " + r + " أوم" }),
+    (fr, x, r) => ({ q: "اتصل مكثف بمصدر تيار متردد تردده " + fr + " هرتز، فكانت مفاعلته السعوية " + x + " أوم. أوجد سعة المكثف.",
+      solution: SOL(f + " = " + fr + " هرتز ، " + X + " = " + x + " أوم", "سعة المكثف (سع)", F[1],
+        "سع = " + frac("1", "2 × " + pi + " × " + fr + " × " + x)),
+      result: "سع = " + r + " × " + e5 + " فاراد" })
+  ];
+  const E = [A[0](100, 49, "32.5"), A[1](50, 40, "8")];
+  const GN = [
+    () => { const p = rndPick([[50, 100], [50, 50], [100, 50], [100, 20], [25, 200], [40, 100], [60, 50], [200, 10]]), fr = p[0], c = p[1], a = r1(7e6 / (44 * fr * c));
+      return mkQ("مكثف سعته " + c + " ميكروفاراد، يتصل بمصدر تيار متردد تردده " + fr + " هرتز. مفاعلته السعوية تساوي ......... أوم (تقريباً، π = 22/7)",
+        X + " = 1 ÷ (2 × π × " + fr + " × " + c + " × " + e6 + ") ≈ " + nf(a) + " أوم", a, [r1(2 * a), r1(a * 22 / 7), r1(a * 1000)], void 0,
+        SOL("سع = " + c + " ميكروفاراد = " + c + " × " + e6 + " فاراد ، " + f + " = " + fr + " هرتز", "المفاعلة السعوية (" + X + ")", F[0],
+          X + " = " + frac("1", "2 × " + pi + " × " + fr + " × " + c + " × " + e6)), X + " ≈ " + nf(a) + " أوم"); },
+    () => { const p = rndPick([[50, 40], [50, 20], [50, 50], [100, 20], [100, 40], [100, 25], [60, 50], [50, 25]]), fr = p[0], x = p[1], a = r1(7e5 / (44 * fr * x));
+      return mkQ("اتصل مكثف بمصدر تيار متردد تردده " + fr + " هرتز، فكانت مفاعلته السعوية " + x + " أوم. سعة المكثف تساوي ......... × " + e5 + " فاراد (تقريباً، π = 22/7)",
+        "سع = 1 ÷ (2 × π × " + fr + " × " + x + ") ≈ " + nf(a) + " × " + e5 + " فاراد", a, [r1(2 * a), r1(a * 22 / 7), r1(a * 10)], void 0,
+        SOL(f + " = " + fr + " هرتز ، " + X + " = " + x + " أوم", "سعة المكثف (سع)", F[1], "سع = " + frac("1", "2 × " + pi + " × " + fr + " × " + x)),
+        "سع ≈ " + nf(a) + " × " + e5 + " فاراد"); }
+  ];
+  const N = ["الأول", "الثاني"];
+  lessonContent["2-3"] = {
+    laws: F.map((fm, i) => ({ title: T[i], formula: fm, note: i === 0 ? note1 : void 0, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((fm, i) => ({ title: "القانون " + N[i], formula: fm, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الرابع (الوحدة 2): توصيل المكثفات ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const gcd = (a, b) => b ? gcd(b, a % b) : a, lcm = (a, b) => a / gcd(a, b) * b;
+  const sk = S("سع", "ك"), X = S("م", "سع ك"), f = L("f"), pi = L("π"), e6 = "10<sup>−6</sup>";
+  const s1 = S("سع", "1"), s2 = S("سع", "2"), s3 = S("سع", "3");
+  const F = [
+    frac("1", sk) + " = " + frac("1", s1) + " + " + frac("1", s2) + " + " + frac("1", s3),
+    sk + " = " + s1 + " + " + s2 + " + " + s3
+  ];
+  const T = ["توصيل المكثفات على التوالي", "توصيل المكثفات على التوازي"];
+  const Q = "ثلاثة مكثفات سعاتها (20 ، 40 ، 60) ميكروفاراد تتصل بمصدر تيار متردد جهده 200 فولت وتردده 35 هرتز. احسب شدة التيار المار إذا وُصلت ";
+  const D = "سع" + "<sub>1</sub> = 20 ، سع<sub>2</sub> = 40 ، سع<sub>3</sub> = 60 ميكروفاراد ، ق = 200 فولت ، " + f + " = 35 هرتز ، " + pi + " = 22/7";
+  const E = [
+    { q: Q + "على التوالي.",
+      solution: [["المعطيات", D], ["المطلوب", "شدة التيار (ت) عند التوصيل على التوالي"], ["القانون", F[0]],
+        ["التعويض", frac("1", sk) + " = " + frac("1", "20") + " + " + frac("1", "40") + " + " + frac("1", "60") + " = " + frac("11", "120") + " (نعكس الطرفين)<br>" +
+          sk + " = " + frac("120", "11") + " ≈ 11 ميكروفاراد<br>" +
+          X + " = " + frac("1", "2 × " + pi + " × 35 × 11 × " + e6) + " ≈ 413 أوم<br>" +
+          "ت = " + frac("ق", S("م", "ك")) + " = " + frac("200", "413")]],
+      result: "ت ≈ 0.48 أمبير" },
+    { q: Q + "على التوازي.",
+      solution: [["المعطيات", D], ["المطلوب", "شدة التيار (ت) عند التوصيل على التوازي"], ["القانون", F[1]],
+        ["التعويض", sk + " = 20 + 40 + 60 = 120 ميكروفاراد<br>" +
+          X + " = " + frac("1", "2 × " + pi + " × 35 × 120 × " + e6) + " ≈ 38 أوم<br>" +
+          "ت = " + frac("ق", S("م", "ك")) + " = " + frac("200", "38")]],
+      result: "ت ≈ 5.3 أمبير" }
+  ];
+  const lst = (c) => c.length === 2 ? c[0] + " و " + c[1] : c[0] + " و " + c[1] + " و " + c[2];
+  const dat = (c) => c.map((v, i) => S("سع", String(i + 1)) + " = " + v).join(" ، ") + " ميكروفاراد";
+  const SER = [[20, 30, 60], [30, 60, 60], [40, 40, 20], [12, 12, 6], [30, 30, 30], [60, 60, 30], [40, 60, 120], [12, 6, 4], [20, 20, 10], [24, 24, 12], [20, 20], [30, 60], [12, 6], [40, 40], [60, 60]];
+  const PAR = [[10, 20, 30], [20, 40, 60], [15, 25, 10], [30, 30, 40], [5, 10, 15], [25, 25, 50], [12, 18, 20], [40, 50, 60], [10, 30], [20, 60]];
+  const GN = [
+    () => { const c = rndPick(SER), L0 = c.reduce(lcm), n = c.reduce((s, v) => s + L0 / v, 0), a = L0 / n, sum = c.reduce((s, v) => s + v, 0);
+      const sub = frac("1", sk) + " = " + c.map((v) => frac("1", String(v))).join(" + ") + " = " + c.map((v) => frac(String(L0 / v), String(L0))).join(" + ") + " = " + frac(String(n), String(L0)) + " ← " + sk + " = " + frac(String(L0), String(n)) + " = " + nf(a);
+      return mkQ("مكثفات سعاتها " + lst(c) + " ميكروفاراد وُصلت على التوالي. السعة الكلية تساوي ......... ميكروفاراد",
+        "1 ÷ سع ك = " + c.map((v) => "1 ÷ " + v).join(" + ") + " = " + n + " ÷ " + L0 + " ← سع ك = " + nf(a) + " ميكروفاراد", a, [sum, a * 2, a / 2], void 0,
+        SOL(dat(c), "السعة الكلية (" + sk + ")", F[0], sub), sk + " = " + nf(a) + " ميكروفاراد"); },
+    () => { const c = rndPick(PAR), a = c.reduce((s, v) => s + v, 0), last = c[c.length - 1];
+      return mkQ("مكثفات سعاتها " + lst(c) + " ميكروفاراد وُصلت على التوازي. السعة الكلية تساوي ......... ميكروفاراد",
+        "سع ك = " + c.join(" + ") + " = " + a + " ميكروفاراد", a, [a - last, a * 2, a / 2], void 0,
+        SOL(dat(c), "السعة الكلية (" + sk + ")", F[1], sk + " = " + c.join(" + ") + " = " + a), sk + " = " + a + " ميكروفاراد"); }
+  ];
+  const N = ["الأول", "الثاني"];
+  lessonContent["2-4"] = {
+    laws: F.map((fm, i) => ({ title: T[i], formula: fm, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((fm, i) => ({ title: "القانون " + N[i], formula: fm, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الخامس (الوحدة 2): المفاعلة الحثية ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r = (x) => Math.round(x * 1e4) / 1e4;
+  const X = S("م", "حث"), f = L("f"), pi = L("π"), H = "حث";
+  const F = [
+    X + " = 2 " + pi + " " + f + " " + H,
+    H + " = " + frac(X, "2 " + pi + " " + f),
+    f + " = " + frac(X, "2 " + pi + " " + H),
+    "ت = " + frac("ج", X)
+  ];
+  const T = ["القانون 1: المفاعلة الحثية", "القانون 2: حث الملف", "القانون 3: التردد", "القانون 4: شدة التيار"];
+  const PI = "π = 22/7";
+  const A = [
+    (h, fr, x) => ({ q: "ملف حثه الذاتي " + h + " هنري، يتصل بمصدر تيار متردد تردده " + fr + " هرتز، فإن مفاعلته ......... أوم.",
+      solution: SOL(H + " = " + h + " هنري ، " + f + " = " + fr + " هرتز ، " + PI, "المفاعلة الحثية (" + X + ")", F[0],
+        X + " = 2 × " + pi + " × " + fr + " × " + h),
+      result: X + " ≈ " + x + " أوم" }),
+    (x, fr, h) => ({ q: "ملف مفاعلته الحثية (" + x + ") أوم وصل بمصدر تيار متردد تردده (" + fr + ") هرتز، فإن حثه الذاتي ......... هنري.",
+      solution: SOL(X + " = " + x + " أوم ، " + f + " = " + fr + " هرتز ، " + PI, "الحث الذاتي (" + H + ")", F[1],
+        H + " = " + frac(String(x), "2 × " + pi + " × " + fr)),
+      result: H + " = " + h + " هنري" }),
+    (x, h, fr) => ({ q: "ملف مهمل المقاومة الأومية مفاعلته الحثية " + x + " أوم، عند اتصاله بمصدر تيار متردد، فإذا كان الحث الذاتي للملف " + h + " هنري، فإن تردد المصدر ......... هرتز.",
+      solution: SOL(X + " = " + x + " أوم ، " + H + " = " + h + " هنري ، " + PI, "تردد المصدر (" + f + ")", F[2],
+        f + " = " + frac(String(x), "2 × " + pi + " × " + h)),
+      result: f + " ≈ " + fr + " هرتز" })
+    ,
+    (h, v, fr, x, t) => ({ q: "ملف حثه " + h + " هنري يتصل بمصدر تيار متردد قوته الدافعة الكهربائية (" + v + ") فولت وتردده (" + fr + ") هرتز. احسب شدة التيار المار بالملف.",
+      solution: SOL(H + " = " + h + " هنري ، ج = " + v + " فولت ، " + f + " = " + fr + " هرتز ، " + PI, "شدة التيار (ت)", "نوجد أولاً المفاعلة الحثية ثم شدة التيار<br>" + F[0] + "<br>" + F[3],
+        "الخطوة 1: " + X + " = 2 × " + pi + " × " + fr + " × " + h + " = " + x + " أوم<br>الخطوة 2: ت = " + frac(String(v), String(x)) + " = " + t),
+      result: "ت = " + t + " أمبير" })
+  ];
+  const E = [A[0](0.04, 50, 12.6), A[1](44, 35, 0.2), A[2](50, 0.45, 17.7), A[3](0.35, 220, 50, 110, 2)];
+  const note2 = "أوم.ث = هنري";
+  const P = [[50, 0.07], [50, 0.14], [50, 0.21], [50, 0.35], [50, 0.7], [100, 0.07], [100, 0.14], [100, 0.21], [100, 0.35], [35, 0.1], [35, 0.5], [35, 1], [70, 0.1], [70, 0.5], [14, 0.5], [14, 1]];
+  const pk = () => { const p = rndPick(P); return { fr: p[0], h: p[1], x: r(44 * p[0] * p[1] / 7) }; };
+  const GN = [
+    () => { const o = pk(), fr = o.fr, h = o.h, a = o.x;
+      return mkQ("ملف حثه " + h + " هنري، يتصل بمصدر تيار متردد تردده " + fr + " هرتز. مفاعلته الحثية تساوي ......... أوم (π = 22/7)",
+        X + " = 2 π " + f + " " + H + " = 2 × 22/7 × " + fr + " × " + h + " = " + nf(a) + " أوم", a, [r(a / 2), r(a * 2), r(a * 7 / 22)], void 0,
+        SOL(H + " = " + h + " هنري ، " + f + " = " + fr + " هرتز ، " + PI, "المفاعلة الحثية (" + X + ")", F[0], X + " = 2 × " + pi + " × " + fr + " × " + h),
+        X + " = " + nf(a) + " أوم"); },
+    () => { const o = pk(), fr = o.fr, x = o.x, a = o.h;
+      return mkQ("ملف مفاعلته الحثية " + nf(x) + " أوم عند تردد " + fr + " هرتز. حث الملف يساوي ......... هنري (π = 22/7)",
+        H + " = " + X + " ÷ (2 π " + f + ") = " + nf(x) + " ÷ (2 × 22/7 × " + fr + ") = " + nf(a) + " هنري", a, [r(a / 2), r(a * 2), r(a * 22 / 7)], void 0,
+        SOL(X + " = " + nf(x) + " أوم ، " + f + " = " + fr + " هرتز ، " + PI, "حث الملف (" + H + ")", F[1], H + " = " + frac(nf(x), "2 × " + pi + " × " + fr)),
+        H + " = " + nf(a) + " هنري"); },
+    () => { const o = pk(), h = o.h, x = o.x, a = o.fr;
+      return mkQ("ملف حثه " + h + " هنري ومفاعلته الحثية " + nf(x) + " أوم. تردد المصدر يساوي ......... هرتز (π = 22/7)",
+        f + " = " + X + " ÷ (2 π " + H + ") = " + nf(x) + " ÷ (2 × 22/7 × " + h + ") = " + nf(a) + " هرتز", a, [r(a / 2), r(a * 2), r(a * 22 / 7)], void 0,
+        SOL(H + " = " + h + " هنري ، " + X + " = " + nf(x) + " أوم ، " + PI, "التردد (" + f + ")", F[2], f + " = " + frac(nf(x), "2 × " + pi + " × " + h)),
+        f + " = " + nf(a) + " هرتز"); }
+    ,
+    () => { const o = pk(), k = rndPick([1, 2, 3, 4, 5]), x = o.x, v = r(x * k), h = o.h, fr = o.fr;
+      return mkQ("ملف حثه " + h + " هنري يتصل بمصدر تيار متردد قوته الدافعة الكهربائية " + nf(v) + " فولت وتردده " + fr + " هرتز. شدة التيار المار بالملف تساوي ......... أمبير (π = 22/7)",
+        X + " = 2 π " + f + " " + H + " = 2 × 22/7 × " + fr + " × " + h + " = " + nf(x) + " أوم ، ت = ج ÷ " + X + " = " + nf(v) + " ÷ " + nf(x) + " = " + k + " أمبير", k, [r(v * x), k * 2, r(k / 2)], void 0,
+        SOL(H + " = " + h + " هنري ، ج = " + nf(v) + " فولت ، " + f + " = " + fr + " هرتز ، " + PI, "شدة التيار (ت)", F[0] + "<br>" + F[3],
+          "الخطوة 1: " + X + " = 2 × " + pi + " × " + fr + " × " + h + " = " + nf(x) + " أوم<br>الخطوة 2: ت = " + frac(nf(v), nf(x)) + " = " + k),
+        "ت = " + k + " أمبير"); }
+  ];
+  const N = ["الأول", "الثاني", "الثالث", "الرابع"];
+  lessonContent["2-5"] = {
+    laws: F.map((fm, i) => ({ title: T[i], formula: fm, note: i === 1 ? note2 : void 0, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((fm, i) => ({ title: "القانون " + N[i], formula: fm, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس السادس (الوحدة 2): توصيل الملفات ----
+(function () {
+  const X = S("م", "حث"), X1 = S("م", "حث 1"), X2 = S("م", "حث 2"), X3 = S("م", "حث 3"), Xk = S("م", "حث ك");
+  const H1 = S("حث", "1"), H2 = S("حث", "2"), H3 = S("حث", "3"), Hk = S("حث", "ك");
+  const R = (x) => '<div style="margin:14px 0">' + x + "</div>";
+  const R2 = (x) => '<div style="margin:22px 0;white-space:nowrap;font-size:1.3rem">' + x + "</div>";
+  const F = [
+    R(Xk + " = " + X1 + " + " + X2 + " + " + X3 + " + …") + R(Hk + " = " + H1 + " + " + H2 + " + " + H3),
+    R2(frac("1", Xk) + " = " + frac("1", X1) + " + " + frac("1", X2) + " + " + frac("1", X3)) +
+    R2(frac("1", Hk) + " = " + frac("1", H1) + " + " + frac("1", H2) + " + " + frac("1", H3))
+  ];
+
+  const T = ["أولاً: توصيل الملفات على التوالي", "ثانياً: توصيل الملفات على التوازي"];
+  const NT = [
+    "المفاعلة الحثية الكلية = مجموع الحث الذاتي للملفات",
+    Hk + " = مقلوب (مجموع مقلوب الحث الذاتي لكل ملف)<br>ثم نعكس الطرفين (بالقلب) لإيجاد " + Xk
+  ];
+  const fq = L("f"), pi = L("π"), p22 = frac("22", "7");
+  const D = H1 + " = 0.14 ، " + H2 + " = 0.21 ، " + H3 + " = 0.35 هنري ، ج = 110 فولت ، " + fq + " = 50 هرتز ، " + pi + " = " + "22/7";
+  const Q = "ثلاثة ملفات الحث الذاتي لكل منها (0.14 ، 0.21 ، 0.35) هنري وُصلت معاً بمصدر تيار متردد قوته الدافعة (110) فولت وتردده 50 هرتز. احسب شدة التيار عند توصيلها ";
+  const E = [
+    { q: Q + "على التوالي.",
+      solution: [["المعطيات", D], ["المطلوب", "شدة التيار (ت)"],
+        ["الخطوة الأولى: نوجد " + Hk, Hk + " = " + H1 + " + " + H2 + " + " + H3 + "<br>" + Hk + " = 0.14 + 0.21 + 0.35 = 0.7 هنري"],
+        ["الخطوة الثانية: نوجد " + Xk, Xk + " = 2 " + pi + " " + fq + " " + Hk + "<br>" + Xk + " = 2 × " + p22 + " × 50 × 0.7 = 220 أوم"],
+        ["الخطوة الثالثة: نوجد ت", "ت = " + frac("ج", Xk) + " = " + frac("110", "220")]],
+      result: "ت = 0.5 أمبير" },
+    { q: Q + "على التوازي.",
+      solution: [["المعطيات", D], ["المطلوب", "شدة التيار (ت)"],
+        ["الخطوة الأولى: نوجد " + Hk, frac("1", Hk) + " = " + frac("1", H1) + " + " + frac("1", H2) + " + " + frac("1", H3) + "<br>" +
+          frac("1", Hk) + " = " + frac("1", "0.14") + " + " + frac("1", "0.21") + " + " + frac("1", "0.35") + " = " + frac("310", "21") + "<br>نعكس الطرفين (بالقلب):<br>" + Hk + " = " + frac("21", "310") + " ≈ 0.1 هنري"],
+        ["الخطوة الثانية: نوجد " + Xk, Xk + " = 2 " + pi + " " + fq + " " + Hk + "<br>" + Xk + " = 2 × " + p22 + " × 50 × 0.1 ≈ 31.4 أوم"],
+        ["الخطوة الثالثة: نوجد ت", "ت = " + frac("ج", Xk) + " = " + frac("110", "31.4")]],
+      result: "ت ≈ 3.5 أمبير" }
+  ];
+    const r2 = (x) => String(Math.round(x * 100) / 100);
+  const dat = (c, V) => c.map((v, i) => S("حث", String(i + 1)) + " = " + r2(v)).join(" ، ") + " هنري ، ج = " + V + " فولت ، " + fq + " = 50 هرتز ، " + pi + " = 22/7";
+  const qs = (c, V, how) => "ملفات الحث الذاتي لها (" + c.map(r2).join(" ، ") + ") هنري وُصلت " + how + " بمصدر تيار متردد قوته الدافعة (" + V + ") فولت وتردده 50 هرتز (" + pi + " = 22/7). شدة التيار تساوي ......... أمبير";
+  const steps2 = (Lk, n, V, t) => [
+    ["الخطوة الثانية: نوجد " + Xk, Xk + " = 2 " + pi + " " + fq + " " + Hk + "<br>" + Xk + " = 2 × " + p22 + " × 50 × " + r2(Lk) + " = " + (22 * n) + " أوم"],
+    ["الخطوة الثالثة: نوجد ت", "ت = " + frac("ج", Xk) + " = " + frac(String(V), String(22 * n)) + " = " + t + " أمبير"]];
+  const SERP = [[1, 2, 4], [2, 3, 5], [1, 1, 3], [3, 3, 1], [2, 2, 2], [1, 4, 5], [3, 4, 3], [2, 5, 3]];
+  const PARP = [[[0.14, 0.14], 0.07], [[0.21, 0.21, 0.21], 0.07], [[0.28, 0.28, 0.14], 0.07], [[0.28, 0.28], 0.14], [[0.42, 0.42, 0.42], 0.14], [[0.56, 0.56, 0.28], 0.14], [[0.42, 0.42], 0.21], [[0.7, 0.7], 0.35]];
+  const GN = [
+    () => { const u = rndPick(SERP), c = u.map((k) => k * 0.07), n = u.reduce((x, y) => x + y, 0), Lk = n * 0.07, t = rndPick([1, 2, 5]), V = 22 * n * t;
+      return mkQ(qs(c, V, "على التوالي"),
+        Hk + " = " + c.map(r2).join(" + ") + " = " + r2(Lk) + " هنري ، " + Xk + " = 2 × " + p22 + " × 50 × " + r2(Lk) + " = " + (22 * n) + " أوم ، ت = " + V + " ÷ " + (22 * n) + " = " + t + " أمبير", t, [2 * t, t / 2, 4 * t], void 0,
+        [["المعطيات", dat(c, V)], ["المطلوب", "شدة التيار (ت)"],
+         ["الخطوة الأولى: نوجد " + Hk, Hk + " = " + H1 + " + " + H2 + (c.length > 2 ? " + " + H3 : "") + "<br>" + Hk + " = " + c.map(r2).join(" + ") + " = " + r2(Lk) + " هنري"]].concat(steps2(Lk, n, V, t)), "ت = " + t + " أمبير"); },
+    () => { const d = rndPick(PARP), c = d[0], Lk = d[1], n = Math.round(Lk / 0.07), t = rndPick([1, 2, 5]), V = 22 * n * t;
+      return mkQ(qs(c, V, "على التوازي"),
+        "1 ÷ " + Hk + " = " + c.map((v) => "1 ÷ " + r2(v)).join(" + ") + " ← " + Hk + " = " + r2(Lk) + " هنري ، " + Xk + " = " + (22 * n) + " أوم ، ت = " + V + " ÷ " + (22 * n) + " = " + t + " أمبير", t, [2 * t, t / 2, 4 * t], void 0,
+        [["المعطيات", dat(c, V)], ["المطلوب", "شدة التيار (ت)"],
+         ["الخطوة الأولى: نوجد " + Hk, frac("1", Hk) + " = " + c.map((v, i) => frac("1", S("حث", String(i + 1)))).join(" + ") + "<br>" + frac("1", Hk) + " = " + c.map((v) => frac("1", r2(v))).join(" + ") + "<br>نعكس الطرفين (بالقلب):<br>" + Hk + " = " + r2(Lk) + " هنري"]].concat(steps2(Lk, n, V, t)), "ت = " + t + " أمبير"); }
+  ];
+  const N = ["الأول", "الثاني"];
+lessonContent["2-6"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, note: NT[i], example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((fm, i) => ({ title: "القانون " + N[i], formula: fm, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس السابع (الوحدة 2): المعاوقة ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const SOL = (a, b, c, e) => [["المعطيات", a], ["المطلوب", b], ["القانون", c], ["التعويض", e]];
+  const Zq = S("م", "ق"), Zw = S("م", "ق"), XL = S("م", "حث"), XC = S("م", "سع");
+  const R = (x) => '<div style="margin:14px 0">' + x + "</div>";
+  const fig = (r, xc, v, f) => '<span style="display:block"><svg viewBox="0 0 320 200" style="display:block;margin:10px auto;max-width:320px;width:100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M30 55H110M124 55H186L192 41L202 69L212 41L222 69L232 41L242 69L248 55H290V150H182M138 150H30V55M110 33V77M124 33V77"/>' +
+    '<circle cx="160" cy="150" r="22"/><path d="M146 150q7-12 14 0t14 0"/>' +
+    '<g fill="currentColor" stroke="none" font-size="14" text-anchor="middle">' +
+    '<text x="117" y="24">' + xc + ' أوم</text><text x="217" y="27">' + r + ' أوم</text><text x="160" y="193">' + v + ' فولت / ' + f + ' هـ</text></g></svg></span>';
+  const F = [
+    Zq + " = " + rad("م² + (" + XL + " − " + XC + ")²"),
+    Zw + " = " + rad(XC + "² + م²"),
+    "ت = " + frac("جـ", Zw)
+  ];
+  const T = ["القانون 1", "القانون 2 (أ)", "القانون 3 (ب)"];
+  const N = ["الأول", "الثاني (أ)", "الثالث (ب)"];
+  const Q1 = (a, c, r) => "ملف حثي مفاعلته الحثية " + a + " أوم، ومكثف مفاعلته السعوية " + c + " أوم، ومقاومة أومية مقدارها " + r + " أوم، وصلت جميعها على التوالي بدائرة تيار متردد. أوجد المعاوقة الكلية لهذه الدائرة.";
+  const Z2 = (r, x) => rad("(" + x + ")² + (" + r + ")²") + " = " + rad(x * x + " + " + r * r) + " = " + rad(String(x * x + r * r));
+  const E = [
+    { q: Q1(85, 60, 20),
+      solution: SOL(XL + " = 85 أوم ، " + XC + " = 60 أوم ، م = 20 أوم", "المعاوقة الكلية (" + Zq + ")", F[0],
+        Zq + " = " + rad("(20)² + (85 − 60)²") + " = " + rad("400 + 625") + " = " + rad("1025")),
+      result: Zq + " ≈ 32 أوم" },
+    { q: "من الشكل أوجد المعاوقة الكلية للدائرة." + fig(15, 20, 220, 35),
+      solution: SOL("م = 15 أوم ، " + XC + " = 20 أوم", "المعاوقة (" + Zw + ")", F[1], Zw + " = " + Z2(15, 20)),
+      result: Zw + " = 25 أوم" },
+    { q: "من الشكل أوجد شدة التيار المار بالدائرة." + fig(15, 20, 220, 35),
+      solution: [["المعطيات", "م = 15 أوم ، " + XC + " = 20 أوم ، جـ = 220 فولت"], ["المطلوب", "شدة التيار (ت)"], ["القانون", F[2]],
+        ["نوجد المعاوقة أولاً", Zw + " = " + Z2(15, 20) + " = 25 أوم"], ["التعويض", "ت = " + frac("220", "25") + " = 8.8 أمبير"]],
+      result: "ت = 8.8 أمبير" }
+  ];
+  const T3 = [[15, 20, 25, [100, 150, 200, 220]], [20, 15, 25, [100, 150, 200, 220]], [6, 8, 10, [50, 100, 110, 220]], [8, 6, 10, [50, 100, 110, 220]],
+    [12, 16, 20, [40, 100, 220, 60]], [9, 12, 15, [30, 60, 150, 90]], [24, 32, 40, [80, 200, 120, 220]], [30, 40, 50, [100, 200, 250, 220]],
+    [5, 12, 13, [26, 52, 130]], [12, 5, 13, [26, 52, 130]], [8, 15, 17, [34, 85, 170]], [40, 30, 50, [100, 200, 250, 220]]];
+  const FR = [35, 40, 50, 60];
+  const GN = [
+    () => { const t = rndPick([[15, 20, 25], [20, 15, 25], [12, 16, 20], [9, 12, 15], [24, 32, 40], [30, 40, 50], [5, 12, 13], [8, 15, 17], [16, 12, 20], [40, 30, 50]]),
+        r = t[0], d = t[1], z = t[2], c = rndPick([20, 30, 40, 50, 60]), a = c + d;
+      return mkQ(Q1(a, c, r).replace("أوجد المعاوقة الكلية لهذه الدائرة.", "المعاوقة الكلية لهذه الدائرة تساوي ......... أوم"),
+        Zq + " = " + rad("م² + (" + XL + " − " + XC + ")²") + " = " + rad(r + "² + (" + a + " − " + c + ")²") + " = " + rad(r * r + " + " + d * d) + " = " + rad(String(z * z)) + " = " + z + " أوم", z, [z * z, r + d, d], void 0,
+        SOL(XL + " = " + a + " أوم ، " + XC + " = " + c + " أوم ، م = " + r + " أوم", "المعاوقة الكلية (" + Zq + ")", F[0],
+          Zq + " = " + rad("(" + r + ")² + (" + a + " − " + c + ")²") + " = " + rad(r * r + " + " + d * d) + " = " + rad(String(z * z))),
+        Zq + " = " + z + " أوم"); },
+    () => { const t = rndPick(T3), r = t[0], x = t[1], z = t[2], v = rndPick(t[3]), f = rndPick(FR);
+      return mkQ("من الشكل: المعاوقة الكلية للدائرة تساوي ......... أوم" + fig(r, x, v, f),
+        Zw + " = " + rad(XC + "² + م²") + " = " + rad(x + "² + " + r + "²") + " = " + rad(x * x + " + " + r * r) + " = " + z + " أوم", z, [x + r, z * z, Math.abs(x - r)], void 0,
+        SOL("م = " + r + " أوم ، " + XC + " = " + x + " أوم", "المعاوقة (" + Zw + ")", F[1], Zw + " = " + Z2(r, x)), Zw + " = " + z + " أوم"); },
+    () => { const t = rndPick(T3), r = t[0], x = t[1], z = t[2], v = rndPick(t[3]), f = rndPick(FR), a = Math.round(v / z * 1e6) / 1e6;
+      return mkQ("من الشكل: شدة التيار المار بالدائرة تساوي ......... أمبير" + fig(r, x, v, f),
+        Zw + " = " + rad(x * x + " + " + r * r) + " = " + z + " أوم ، ت = جـ ÷ " + Zw + " = " + v + " ÷ " + z + " = " + nf(a) + " أمبير", a, [z, a * 2, a / 2], void 0,
+        [["المعطيات", "م = " + r + " أوم ، " + XC + " = " + x + " أوم ، جـ = " + v + " فولت"], ["المطلوب", "شدة التيار (ت)"], ["القانون", F[2]],
+          ["نوجد المعاوقة أولاً", Zw + " = " + Z2(r, x) + " = " + z + " أوم"], ["التعويض", "ت = " + frac(String(v), String(z)) + " = " + nf(a) + " أمبير"]],
+        "ت = " + nf(a) + " أمبير"); }
+  ];
+  lessonContent["2-7"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: R(f), example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: R(f), gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثامن (الوحدة 2): دائرة الرنين ----
+(function () {
+  const frac = (a, b) => '<span class="fr"><span style="align-self:stretch;text-align:center">' + a + '</span><span>' + b + '</span></span>';
+  const ltr = (x) => '<span dir="ltr">' + x + '</span>';
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const vz = S("ع", "ض"), f0 = L("f<sub>0</sub>"), pi = L("π"), e6 = "10<sup>−6</sup>";
+  const F = [
+    f0 + " = " + frac("1", "2 " + pi + " " + rad("حث سع")),
+    "سع = " + frac("1", "4 " + pi + "² " + f0 + "² حث")
+  ];
+  const T = ["القانون 1: تردد الرنين", "القانون 2: سعة المكثف"];
+  const A = [
+    (l, c, r) => ({ q: "دائرة مكونة من ملف حثه الذاتي (" + l + " هنري)، ومكثف سعته الكهربية (" + c + " ميكروفاراد)، وصلت الدائرة بدائرة جهاز إلكتروني فحدث رنين كهربي، احسب قيمة هذا التردد الحادث.",
+      solution: SOL("حث = " + l + " هنري ، سع = " + c + " ميكروفاراد = " + ltr(c + " × " + e6) + " فاراد", "تردد الرنين (" + f0 + ")", F[0],
+        f0 + " = " + frac("1", "2 × " + pi + " × " + rad(ltr(l + " × (" + c + " × " + e6 + ")")))),
+      result: f0 + " ≈ " + r + " هرتز (HZ)" }),
+    () => ({ q: "إذا علمت أن إحدى محطات الإذاعة اليمنية ترسل إذاعتها على موجة طولها (300 متر)، احسب قيمة سعة المكثف اللازم توصيله مع ملف حثه الذاتي (" + frac("49", "484") + ") ميكروهنري لصنع دائرة رنين تستقبل بها موجات هذه المحطة (حيث " + vz + " = 3 × 10<sup>8</sup> م/ث).",
+      solution: [["المعطيات", "λ = 300 م ، " + vz + " = 3 × 10<sup>8</sup> م/ث ، حث = " + ltr(frac("49", "484") + " × " + e6) + " هنري"],
+        ["المطلوب", "سعة المكثف (سع)"],
+        ["تردد الموجة = تردد الدائرة", "f = " + frac("" + vz + "", "λ") + " = " + frac("3 × 10<sup>8</sup>", "300") + " = 10<sup>6</sup> هرتز"],
+        ["القانون", F[1]],
+        ["التعويض", "سع = " + frac("1", ltr("4 × π² × (10<sup>6</sup>)² × (" + frac("49", "484") + " × " + e6 + ")"))]],
+      result: "سع = 2.5 × 10<sup>−7</sup> فاراد" })
+  ];
+  const E = [A[0](4, 16, "20"), A[1]()];
+  const GN = [
+    () => { const p = rndPick([[4, 16, 8], [1, 100, 10], [4, 25, 10], [1, 64, 8], [2, 50, 10], [9, 16, 12], [1, 16, 4], [4, 100, 20], [1, 25, 5], [16, 25, 20], [9, 100, 30], [1, 36, 6]]),
+        l = p[0], c = p[1], k = p[2], a = Math.round(7000 / (44 * k) * 10) / 10;
+      return mkQ("دائرة مكونة من ملف حثه الذاتي (" + l + " هنري) ومكثف سعته (" + c + " ميكروفاراد)، وصلت بدائرة جهاز إلكتروني فحدث رنين كهربي. تردد الرنين يساوي ......... هرتز (تقريباً، π = 22/7)",
+        f0 + " = 1 ÷ (2 × π × √(" + l + " × " + c + " × " + e6 + ")) = 1 ÷ (2 × π × " + k + " × 10<sup>−3</sup>) ≈ " + nf(a) + " هرتز", a, [Math.round(2 * a * 10) / 10, Math.round(a / 2 * 10) / 10, Math.round(a * 100) / 10], void 0,
+        SOL("حث = " + l + " هنري ، سع = " + c + " ميكروفاراد = " + ltr(c + " × " + e6) + " فاراد", "تردد الرنين (" + f0 + ")", F[0],
+          f0 + " = " + frac("1", "2 × " + pi + " × " + rad(ltr(l + " × (" + c + " × " + e6 + ")")))), f0 + " ≈ " + nf(a) + " هرتز"); },
+    () => { const p = rndPick([[100, 1], [100, 0.5], [100, 2], [100, 0.25], [50, 1], [50, 2], [50, 0.5], [200, 0.1], [200, 0.5], [500, 0.01], [500, 0.02], [1000, 0.01]]),
+        f = p[0], l = p[1], a = r2(49e6 / (1936 * f * f * l));
+      return mkQ("ملف حثه الذاتي (" + l + " هنري) يراد توصيله بمكثف لصنع دائرة رنين تردد رنينها (" + f + " هرتز). سعة المكثف اللازم تساوي ......... ميكروفاراد (تقريباً، π = 22/7)",
+        "سع = 1 ÷ (4 π² " + f0 + "² حث) = 1 ÷ (4 × (22/7)² × " + f + "² × " + l + ") ≈ " + nf(a) + " ميكروفاراد", a, [r2(2 * a), r2(a / 2), r2(a * 4)], void 0,
+        SOL("حث = " + l + " هنري ، " + f0 + " = " + f + " هرتز", "سعة المكثف (سع)", F[1], "سع = " + frac("1", ltr("4 × π² × (" + f + ")² × " + l))), "سع ≈ " + nf(a) + " ميكروفاراد"); }
+  ];
+  const N = ["الأول", "الثاني"];
+  lessonContent["2-8"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الأول (الوحدة 3): طريقة التكبير بالقاعدة المشتركة ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const tE = S("ت", L("E")), tC = S("ت", L("C")), tB = S("ت", L("B")), qC = S("قد", L("C")), qE = S("قد", L("E")), rC = S("م", L("C")), rB = S("م", L("B"));
+  const F = [
+    tE + " = " + tC + " + " + tB,
+    "م.ت = " + frac(tC, tE),
+    "م.قد = " + frac(qC, qE) + " &nbsp;(1)<br>م.قد = م.ت × م.ج &nbsp;(2)<br>م.قد = (م.ت)<sup>2</sup> × " + frac(rC, rB) + " &nbsp;(3)"
+  ];
+  const T = ["القانون 1: تيار الباعث", "القانون 2: معامل تكبير التيار", "القانون 3: معامل تكبير القدرة"];
+  const Q = "وصل ترانزستور بطريقة القاعدة المشتركة فكان تيار الخروج ", Q2 = " أمبير وتيار القاعدة ";
+  const A = [
+    (c, b) => ({ q: Q + c + Q2 + b + " أمبير. أوجد تيار الباعث.",
+      solution: SOL(tC + " = " + c + " أمبير ، " + tB + " = " + b + " أمبير", "تيار الباعث (" + tE + ")", F[0], tE + " = " + c + " + " + b + " = " + (c + b)),
+      result: tE + " = " + (c + b) + " أمبير" }),
+    (c, b) => ({ q: Q + c + Q2 + b + " أمبير. أوجد معامل تكبير التيار.",
+      solution: SOL(tC + " = " + c + " أمبير ، " + tB + " = " + b + " أمبير", "معامل تكبير التيار (م.ت)", F[1],
+        tE + " = " + c + " + " + b + " = " + (c + b) + " ← م.ت = " + frac(String(c), String(c + b))),
+      result: "م.ت = " + frac(String(c), String(c + b)) + " = " + nf(Math.round(c / (c + b) * 100) / 100) })
+  ];
+  const ex3 = {
+    label: "مثال (3)",
+    q: "في دائرة التكبير بالقاعدة المشتركة كانت شدة تيار الباعث 80 مللي أمبير، وشدة تيار القاعدة 16 مللي أمبير. احسب معامل تكبير التيار.",
+    solution: SOL(tE + " = 80 مللي أمبير ، " + tB + " = 16 مللي أمبير", "معامل تكبير التيار (م.ت)", F[1],
+      tC + " = " + tE + " − " + tB + " = 80 − 16 = 64 مللي أمبير ← م.ت = " + frac("64", "80")),
+    result: "م.ت = " + frac("64", "80") + " = 0.8"
+  };
+  const ex4 = {
+    q: "إذا كان تكبير التيار (0.9) ومعامل تكبير الجهد (100) فإن معامل تكبير القدرة ......... .",
+    solution: SOL("م.ت = 0.9 ، م.ج = 100", "معامل تكبير القدرة (م.قد)", "م.قد = م.ت × م.ج", "م.قد = 0.9 × 100 = 90"),
+    result: "م.قد = 90"
+  };
+  const ex5 = {
+    label: "مثال (4)",
+    q: "في دائرة تكبير بالترانزستور معامل تكبير التيار (0.8) ومقاومة المدخل (300) أوم ومقاومة المخرج (3) كيلو أوم، ومعامل تكبير القدرة يساوي ......... .",
+    solution: SOL("م.ت = 0.8 ، " + rB + " = 300 أوم ، " + rC + " = 3 كيلو أوم = 3 × 1000 = 3000 أوم", "معامل تكبير القدرة (م.قد)", "م.قد = (م.ت)<sup>2</sup> × " + frac(rC, rB),
+      "م.قد = (0.8)<sup>2</sup> × " + frac("3000", "300") + " = 0.64 × 10"),
+    result: "م.قد = 6.4"
+  };
+  const E = [A[0](20, 2), A[1](20, 2), ex4];
+  const GN = [
+    () => { const p = rndPick([[20, 2], [30, 3], [40, 4], [18, 2], [45, 5], [95, 5], [24, 1], [38, 2]]), c = p[0], b = p[1], a = c + b;
+      return mkQ(Q + c + Q2 + b + " أمبير. تيار الباعث يساوي ......... أمبير",
+        tE + " = " + tC + " + " + tB + " = " + c + " + " + b + " = " + a + " أمبير", a, [c - b, c * b, c], void 0,
+        SOL(tC + " = " + c + " أمبير ، " + tB + " = " + b + " أمبير", "تيار الباعث (" + tE + ")", F[0], tE + " = " + c + " + " + b + " = " + a), tE + " = " + a + " أمبير"); },
+    () => rndPick([
+    () => { const p = rndPick([[9, 1], [19, 1], [24, 1], [8, 2], [18, 2], [45, 5], [40, 10], [95, 5]]), c = p[0], b = p[1], e = c + b, a = Math.round(c / e * 100) / 100;
+      return mkQ(Q + c + Q2 + b + " أمبير. معامل تكبير التيار يساوي .........",
+        tE + " = " + c + " + " + b + " = " + e + " ، م.ت = " + tC + " ÷ " + tE + " = " + c + " ÷ " + e + " = " + nf(a), a, [Math.round(c / b * 100) / 100, Math.round(b / e * 100) / 100, Math.round(e / c * 100) / 100], void 0,
+        SOL(tC + " = " + c + " أمبير ، " + tB + " = " + b + " أمبير", "معامل تكبير التيار (م.ت)", F[1], tE + " = " + c + " + " + b + " = " + e + " ← م.ت = " + frac(String(c), String(e))), "م.ت = " + frac(String(c), String(e)) + " = " + nf(a)); },
+    () => { const p = rndPick([[80, 16], [50, 10], [100, 20], [60, 6], [40, 2], [200, 10], [25, 5], [90, 9]]), e = p[0], b = p[1], c = e - b, a = Math.round(c / e * 100) / 100;
+      return mkQ("في دائرة التكبير بالقاعدة المشتركة كانت شدة تيار الباعث " + e + " مللي أمبير، وشدة تيار القاعدة " + b + " مللي أمبير. معامل تكبير التيار يساوي .........",
+        tC + " = " + tE + " − " + tB + " = " + e + " − " + b + " = " + c + " ، م.ت = " + tC + " ÷ " + tE + " = " + c + " ÷ " + e + " = " + nf(a), a, [Math.round(b / e * 100) / 100, Math.round(c / b * 100) / 100, Math.round(e / b * 100) / 100], void 0,
+        SOL(tE + " = " + e + " مللي أمبير ، " + tB + " = " + b + " مللي أمبير", "معامل تكبير التيار (م.ت)", F[1], tC + " = " + tE + " − " + tB + " = " + e + " − " + b + " = " + c + " مللي أمبير ← م.ت = " + frac(String(c), String(e))), "م.ت = " + frac(String(c), String(e)) + " = " + nf(a)); }
+    ])(),
+    () => rndPick([
+    () => { const p = rndPick([[0.9, 100], [0.8, 50], [0.95, 200], [0.5, 40], [0.98, 100], [0.9, 50], [0.8, 100], [0.96, 50]]), t = p[0], g = p[1], a = Math.round(t * g * 100) / 100;
+      return mkQ("إذا كان تكبير التيار (" + t + ") ومعامل تكبير الجهد (" + g + ") فإن معامل تكبير القدرة ......... ",
+        "م.قد = م.ت × م.ج = " + t + " × " + g + " = " + nf(a), a, [Math.round(a * 10 * 100) / 100, Math.round(a / 10 * 100) / 100, g], void 0,
+        SOL("م.ت = " + t + " ، م.ج = " + g, "معامل تكبير القدرة (م.قد)", "م.قد = م.ت × م.ج", "م.قد = " + t + " × " + g + " = " + nf(a)), "م.قد = " + nf(a)); },
+    () => { const t = rndPick([0.4, 0.5, 0.6, 0.7, 0.8, 0.9]), p = rndPick([[300, 3], [200, 4], [500, 5], [100, 2], [400, 2], [250, 5], [500, 2], [200, 1]]), ri = p[0], ro = p[1], k = ro * 1000 / ri, a = Math.round(t * t * k * 100) / 100;
+      return mkQ("في دائرة تكبير بالترانزستور معامل تكبير التيار (" + t + ") ومقاومة المدخل (" + ri + ") أوم ومقاومة المخرج (" + ro + ") كيلو أوم، ومعامل تكبير القدرة يساوي ......... ",
+        "م.قد = (م.ت)² × " + "م_C ÷ م_B = (" + t + ")² × " + (ro * 1000) + " ÷ " + ri + " = " + nf(Math.round(t * t * 100) / 100) + " × " + nf(k) + " = " + nf(a), a, [Math.round(t * k * 100) / 100, Math.round(t * t * ro / ri * 1e6) / 1e6, Math.round(2 * t * k * 100) / 100], void 0,
+        SOL("م.ت = " + t + " ، " + rB + " = " + ri + " أوم ، " + rC + " = " + ro + " كيلو أوم = " + ro + " × 1000 = " + (ro * 1000) + " أوم", "معامل تكبير القدرة (م.قد)", "م.قد = (م.ت)<sup>2</sup> × " + frac(rC, rB), "م.قد = (" + t + ")<sup>2</sup> × " + frac(String(ro * 1000), String(ri)) + " = " + nf(Math.round(t * t * 100) / 100) + " × " + nf(k)), "م.قد = " + nf(a)); }
+    ])()
+  ];
+  const N = ["الأول", "الثاني", "الثالث"];
+  lessonContent["3-1"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]), example2: i === 1 ? ex3 : i === 2 ? ex5 : void 0 })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثاني (الوحدة 3): طريقة التكبير بالباعث المشترك ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const tE = S("ت", L("E")), tC = S("ت", L("C")), tB = S("ت", L("B")), gC = S("ج", L("C")), gB = S("ج", L("B")), qC = S("قد", L("C")), qB = S("قد", L("B")), rC = S("م", L("C")), rB = S("م", L("B"));
+  const FJ = "م.ج = م.ت × " + frac(rC, rB), FQ = "م.قد = (م.ت)<sup>2</sup> × " + frac(rC, rB);
+  const F = [
+    "م.ت = " + frac(tC, tB),
+    "م.ج = " + frac(gC, gB) + " = م.ت × " + frac(rC, rB),
+    "م.قد = " + frac(qC, qB) + " &nbsp;(1)<br>م.قد = م.ت × م.ج &nbsp;(2)<br>" + FQ + " &nbsp;(3)"
+  ];
+  const T = ["القانون 1: معامل تكبير التيار", "القانون 2: معامل تكبير الجهد", "القانون 3: معامل تكبير القدرة"];
+  const Q = "في دائرة باعث مشترك كان تيار القاعدة ", Q2 = " أمبير وتيار المجمع ";
+  const QJ = "في دائرة تكبير بالباعث المشترك كان معامل تكبير التيار ";
+  const A = [
+    (b, c) => ({ q: Q + b + Q2 + c + " أمبير. أوجد معامل تكبير التيار.",
+      solution: SOL(tB + " = " + b + " أمبير ، " + tC + " = " + c + " أمبير", "معامل تكبير التيار (م.ت)", F[0], "م.ت = " + frac(String(c), String(b))),
+      result: "م.ت = " + nf(c / b) }),
+    (m, rb, rc) => ({ q: QJ + m + " ، ومقاومة المدخل " + rb + " كيلو أوم ، ومقاومة المخرج " + rc + " كيلو أوم. أوجد معامل تكبير الجهد.",
+      solution: SOL("م.ت = " + m + " ، " + rB + " = " + rb + " كيلو أوم ، " + rC + " = " + rc + " كيلو أوم", "معامل تكبير الجهد (م.ج)", FJ, "م.ج = " + m + " × " + frac(String(rc), String(rb))),
+      result: "م.ج = " + nf(m * rc / rb) }),
+    (e, c, rb, rc) => { const b = r2(e - c), m = Math.round(c / b);
+      return { q: "في دائرة باعث مشترك كان تيار الباعث " + e + " أمبير وتيار المجمع " + c + " أمبير ، ومقاومة مدخل الدائرة " + rb + " كيلو أوم ، ومقاومة مخرجها " + rc + " كيلو أوم. أوجد معامل تكبير القدرة.",
+        solution: SOL(tE + " = " + e + " أمبير ، " + tC + " = " + c + " أمبير ، " + rB + " = " + rb + " كيلو أوم ، " + rC + " = " + rc + " كيلو أوم", "معامل تكبير القدرة (م.قد)", FQ,
+          tB + " = " + tE + " − " + tC + " = " + e + " − " + c + " = " + b + " ← م.ت = " + frac(String(c), String(b)) + " = " + m + " ← م.قد = (" + m + ")<sup>2</sup> × " + frac(String(rc), String(rb)) + " = " + (m * m) + " × " + nf(rc / rb)),
+        result: "م.قد = " + nf(m * m * rc / rb) }; }
+  ];
+  const E = [A[0](0.5, 4.5), A[1](96, 1, 20), A[2](0.95, 0.9, 2, 50)];
+  const GN = [
+    () => { const b = rndPick([0.1, 0.2, 0.5, 1, 2, 4, 5]), m = rndPick([4, 5, 6, 8, 9, 10, 12, 20]), c = r2(b * m);
+      return mkQ(Q + b + Q2 + c + " أمبير. معامل تكبير التيار يساوي .........",
+        "م.ت = " + tC + " ÷ " + tB + " = " + c + " ÷ " + b + " = " + m, m, [r2(b / c), r2(c - b), r2(c + b)], void 0,
+        SOL(tB + " = " + b + " أمبير ، " + tC + " = " + c + " أمبير", "معامل تكبير التيار (م.ت)", F[0], "م.ت = " + frac(String(c), String(b)) + " = " + m), "م.ت = " + m); },
+    () => { const m = rndPick([20, 24, 48, 50, 60, 80, 96, 100]), p = rndPick([[1, 20], [1, 10], [2, 10], [2, 20], [5, 10], [1, 5], [4, 20], [2, 50]]), rb = p[0], rc = p[1], a = m * rc / rb;
+      return mkQ(QJ + m + " ، ومقاومة المدخل " + rb + " كيلو أوم ، ومقاومة المخرج " + rc + " كيلو أوم. معامل تكبير الجهد يساوي .........",
+        "م.ج = م.ت × " + rC + " ÷ " + rB + " = " + m + " × " + rc + " ÷ " + rb + " = " + nf(a), a, [r2(m * rb / rc), a * 10, m + rc / rb], void 0,
+        SOL("م.ت = " + m + " ، " + rB + " = " + rb + " كيلو أوم ، " + rC + " = " + rc + " كيلو أوم", "معامل تكبير الجهد (م.ج)", FJ, "م.ج = " + m + " × " + frac(String(rc), String(rb)) + " = " + nf(a)), "م.ج = " + nf(a)); },
+    () => rndPick([
+      () => { const qb = rndPick([2, 4, 5, 10]), k = rndPick([50, 100, 200, 400, 900]), qc = qb * k;
+        return mkQ("في دائرة تكبير بالباعث المشترك كانت قدرة الخروج " + qc + " وات وقدرة الدخول " + qb + " وات. معامل تكبير القدرة يساوي .........",
+          "م.قد = " + qC + " ÷ " + qB + " = " + qc + " ÷ " + qb + " = " + k, k, [qc - qb, k * 10, k / 10], void 0,
+          SOL(qC + " = " + qc + " وات ، " + qB + " = " + qb + " وات", "معامل تكبير القدرة (م.قد)", "م.قد = " + frac(qC, qB), "م.قد = " + frac(String(qc), String(qb)) + " = " + k), "م.قد = " + k); },
+      () => { const t = rndPick([0.8, 0.9, 0.95, 0.98]), g = rndPick([100, 200, 500, 1000]), a = r2(t * g);
+        return mkQ("في دائرة تكبير بالباعث المشترك كان معامل تكبير التيار " + t + " ومعامل تكبير الجهد " + g + ". معامل تكبير القدرة يساوي .........",
+          "م.قد = م.ت × م.ج = " + t + " × " + g + " = " + nf(a), a, [g, r2(a * 10), r2(a / 10)], void 0,
+          SOL("م.ت = " + t + " ، م.ج = " + g, "معامل تكبير القدرة (م.قد)", "م.قد = م.ت × م.ج", "م.قد = " + t + " × " + g + " = " + nf(a)), "م.قد = " + nf(a)); },
+      () => { const p = rndPick([[0.95, 0.9], [0.99, 0.9], [0.6, 0.5], [0.9, 0.8], [0.5, 0.4], [0.75, 0.6]]), e = p[0], c = p[1], b = r2(e - c), m = Math.round(c / b),
+          q = rndPick([[2, 50], [1, 20], [2, 10], [4, 20], [5, 50], [1, 10]]), rb = q[0], rc = q[1], k = rc / rb, a = m * m * k;
+        return mkQ("في دائرة باعث مشترك كان تيار الباعث " + e + " أمبير وتيار المجمع " + c + " أمبير ، ومقاومة مدخل الدائرة " + rb + " كيلو أوم ، ومقاومة مخرجها " + rc + " كيلو أوم. معامل تكبير القدرة يساوي .........",
+          tB + " = " + e + " − " + c + " = " + b + " ← م.ت = " + c + " ÷ " + b + " = " + m + " ← م.قد = (" + m + ")² × " + rc + " ÷ " + rb + " = " + (m * m) + " × " + nf(k) + " = " + nf(a), a, [m * k, m * m, a * 10], void 0,
+          SOL(tE + " = " + e + " أمبير ، " + tC + " = " + c + " أمبير ، " + rB + " = " + rb + " كيلو أوم ، " + rC + " = " + rc + " كيلو أوم", "معامل تكبير القدرة (م.قد)", FQ,
+            tB + " = " + tE + " − " + tC + " = " + e + " − " + c + " = " + b + " ← م.ت = " + frac(String(c), String(b)) + " = " + m + " ← م.قد = (" + m + ")<sup>2</sup> × " + frac(String(rc), String(rb)) + " = " + (m * m) + " × " + nf(k)), "م.قد = " + nf(a)); }
+    ])()
+  ];
+  const N = ["الأول", "الثاني", "الثالث"];
+  lessonContent["3-2"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة الخامسة - الدرس الأول: الحسابات النظرية ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const rd = (x) => Math.round(x * 1e6) / 1e6;
+  const neg = (s) => L("−" + s);
+  const ltr = (s) => '<bdi dir="ltr">' + s + '</bdi>';
+  const fixCh = (q) => { q.choices = q.choices.map((c) => ltr(String(c).replace("-", "−"))); return q; };
+  const nqn = S("نق", "ن"), nq1 = S("نق", "1"), vn = S("ع", "ن"), v1 = S("ع", "1"), en = S("ط", "ن"), e1 = S("ط", "1");
+  const F = [
+    nqn + " = ن² " + nq1,
+    vn + " = " + frac(v1, "ن"),
+    en + " = " + frac(e1, "ن²")
+  ];
+  const D = [
+    "ن = " + rad(frac(nqn, nq1)),
+    "ن = " + frac(v1, vn),
+    "ن = " + rad(frac(e1, en))
+  ];
+  const T = ["نصف قطر المدار", "سرعة الإلكترون", "طاقة الإلكترون"];
+  const V1 = "0.528 × 10<sup>10</sup>";
+  const ordn = (n) => ({ 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس", 6: "السادس", 8: "الثامن", 10: "العاشر" }[n] || n);
+  const E = [
+    { q: "إذا كان نصف قطر بوهر لذرة الهيدروجين (" + nq1 + ") = 0.528 أنجستروم، احسب نصف قطر المدار الثالث والخامس.",
+      solution: SOL(nq1 + " = 0.528 أنجستروم ، ن = 3 و ن = 5", "نصف قطر المدار الثالث (" + S("نق", "3") + ") والخامس (" + S("نق", "5") + ")", F[0],
+        S("نق", "3") + " = 3² × 0.528 = 9 × 0.528 = 4.752<br>" + S("نق", "5") + " = 5² × 0.528 = 25 × 0.528 = 13.2"),
+      result: S("نق", "3") + " = 4.752 أنجستروم ، " + S("نق", "5") + " = 13.2 أنجستروم" },
+    { q: "إذا كان نصف قطر مدار الإلكترون في ذرة الهيدروجين 8.448 أنجستروم، فما رقم (رتبة) هذا المدار؟ علماً أن " + nq1 + " = 0.528 أنجستروم.",
+      solution: SOL(nqn + " = 8.448 أنجستروم ، " + nq1 + " = 0.528 أنجستروم", "رقم المدار (ن)", D[0], "ن = " + rad(frac("8.448", "0.528")) + " = " + rad("16")),
+      result: "ن = 4" }
+  ];
+  const E2 = [
+    { q: "إذا كان " + v1 + " = " + V1 + " سم/ث، فما سرعة الإلكترون في المدار الثالث والرابع؟",
+      solution: SOL(v1 + " = " + V1 + " سم/ث ، ن = 3 و ن = 4", "سرعة الإلكترون في المدار الثالث (" + S("ع", "3") + ") والرابع (" + S("ع", "4") + ")", F[1],
+        S("ع", "3") + " = " + frac(V1, "3") + " = 1.76 × 10<sup>9</sup><br>" + S("ع", "4") + " = " + frac(V1, "4") + " = 1.32 × 10<sup>9</sup>"),
+      result: S("ع", "3") + " = 1.76 × 10<sup>9</sup> سم/ث ، " + S("ع", "4") + " = 1.32 × 10<sup>9</sup> سم/ث" },
+    { q: "إذا كانت سرعة الإلكترون في مداره (1.056 × 10<sup>9</sup> سم/ث)، فما رقم المستوى الذي يتواجد فيه الإلكترون إذا كان " + v1 + " = " + V1 + " سم/ث؟",
+      solution: SOL(vn + " = 1.056 × 10<sup>9</sup> سم/ث ، " + v1 + " = " + V1 + " سم/ث", "رقم المستوى (ن)", D[1], "ن = " + frac(V1, "1.056 × 10<sup>9</sup>") + " = 5"),
+      result: "ن = 5" }
+  ];
+  const E3 = [
+    { q: "احسب طاقة الإلكترون في المستوى السادس، إذا علمت أن " + e1 + " = (" + neg("13.6") + ") أ.ف",
+      solution: SOL(e1 + " = " + neg("13.6") + " أ.ف ، ن = 6", "طاقة الإلكترون في المستوى السادس (" + S("ط", "6") + ")", F[2], S("ط", "6") + " = " + frac(neg("13.6"), "6²") + " = " + frac(neg("13.6"), "36")),
+      result: S("ط", "6") + " ≈ " + neg("0.378") + " أ.ف" },
+    { q: "إذا كانت طاقة الإلكترون في ذرة الهيدروجين (" + neg("1.51") + " أ.ف) فما رقم المستوى الذي يتواجد فيه الإلكترون؟ علماً أن " + e1 + " = " + neg("13.6") + " أ.ف",
+      solution: SOL(en + " = " + neg("1.51") + " أ.ف ، " + e1 + " = " + neg("13.6") + " أ.ف", "رقم المستوى (ن)", D[2], "ن = " + rad(frac(neg("13.6"), neg("1.51"))) + " ≈ " + rad("9")),
+      result: "ن ≈ 3" }
+  ];
+  const pk = (a) => a[Math.floor(Math.random() * a.length)];
+  const G1 = () => {
+    if (Math.random() < 0.6) {
+      const n = pk([2, 3, 4, 5]), a = rd(0.528 * n * n);
+      return fixCh(mkQ("في ذرة الهيدروجين، إذا كان " + nq1 + " = 0.528 أنجستروم، فإن نصف قطر المدار رقم " + n + " يساوي ......... أنجستروم",
+        nqn + " = ن² " + nq1 + " = " + n + "² × 0.528 = " + nf(a) + " أنجستروم", a, [rd(0.528 * n), n * n, rd(0.528 / (n * n))], void 0,
+        SOL(nq1 + " = 0.528 أنجستروم ، ن = " + n, "نصف قطر المدار رقم " + n, F[0], S("نق", n) + " = " + n + "² × 0.528 = " + (n * n) + " × 0.528"), S("نق", n) + " = " + nf(a) + " أنجستروم"));
+    }
+    const n = pk([2, 3, 4, 5]), a = rd(0.528 * n * n);
+    return fixCh(mkQ("في ذرة الهيدروجين، إذا كان " + nq1 + " = 0.528 أنجستروم، ونصف قطر مدار الإلكترون " + nf(a) + " أنجستروم، فإن رقم المدار يساوي .........",
+      "ن = √(" + nf(a) + " ÷ 0.528) = √" + (n * n) + " = " + n, n, [n * n, n + 1, n - 1], void 0,
+      SOL(nqn + " = " + nf(a) + " أنجستروم ، " + nq1 + " = 0.528 أنجستروم", "رقم المدار (ن)", D[0], "ن = " + rad(frac(nf(a), "0.528")) + " = " + rad(String(n * n))), "ن = " + n));
+  };
+  const G2 = () => {
+    const n = pk([2, 4, 5, 8]), a = 5.28e9 / n;
+    if (Math.random() < 0.6) {
+      return fixCh(mkQ("إذا كان " + v1 + " = " + V1 + " سم/ث، فإن سرعة الإلكترون في المدار رقم " + n + " تساوي ......... سم/ث",
+        vn + " = " + v1 + " ÷ ن = " + V1 + " ÷ " + n + " = " + sciAll(a) + " سم/ث", a, [5.28e9 * n, 5.28e9 / (n * n), 5.28e9], "sci",
+        SOL(v1 + " = " + V1 + " سم/ث ، ن = " + n, "سرعة الإلكترون في المدار رقم " + n, F[1], S("ع", n) + " = " + frac(V1, String(n))), S("ع", n) + " = " + sciAll(a) + " سم/ث"));
+    }
+    return fixCh(mkQ("إذا كان " + v1 + " = " + V1 + " سم/ث، وسرعة الإلكترون في مداره " + sciAll(a) + " سم/ث، فإن رقم المدار يساوي .........",
+      "ن = " + v1 + " ÷ " + vn + " = " + V1 + " ÷ " + sciAll(a) + " = " + n, n, [n * n, n + 1, n - 1], void 0,
+      SOL(vn + " = " + sciAll(a) + " سم/ث ، " + v1 + " = " + V1 + " سم/ث", "رقم المدار (ن)", D[1], "ن = " + frac(V1, sciAll(a))), "ن = " + n));
+  };
+  const G3 = () => {
+    if (Math.random() < 0.6) {
+      const n = pk([2, 4, 5, 10]), a = rd(-13.6 / (n * n));
+      return fixCh(mkQ("إذا كان " + e1 + " = (" + neg("13.6") + ") أ.ف، فإن طاقة الإلكترون في المستوى رقم " + n + " تساوي ......... أ.ف",
+        en + " = " + e1 + " ÷ ن² = " + neg("13.6") + " ÷ " + (n * n) + " = " + neg(nf(-a)) + " أ.ف", a, [rd(-13.6 / n), rd(13.6 / (n * n)), rd(-13.6 * n * n)], void 0,
+        SOL(e1 + " = " + neg("13.6") + " أ.ف ، ن = " + n, "طاقة الإلكترون في المستوى رقم " + n, F[2], S("ط", n) + " = " + frac(neg("13.6"), n + "²") + " = " + frac(neg("13.6"), String(n * n))), S("ط", n) + " = " + neg(nf(-a)) + " أ.ف"));
+    }
+    const n = pk([2, 4, 5, 10]), a = rd(-13.6 / (n * n));
+    return fixCh(mkQ("إذا كان " + e1 + " = (" + neg("13.6") + ") أ.ف، وطاقة الإلكترون في مداره (" + neg(nf(-a)) + " أ.ف)، فإن رقم المستوى يساوي .........",
+      "ن = √(" + e1 + " ÷ " + en + ") = √(" + neg("13.6") + " ÷ " + neg(nf(-a)) + ") = √" + (n * n) + " = " + n, n, [n * n, n + 1, n - 1], void 0,
+      SOL(en + " = " + neg(nf(-a)) + " أ.ف ، " + e1 + " = " + neg("13.6") + " أ.ف", "رقم المستوى (ن)", D[2], "ن = " + rad(frac(neg("13.6"), neg(nf(-a)))) + " = " + rad(String(n * n))), "ن = " + n));
+  };
+  const GN = [G1, G2, G3];
+  const U = [
+    "لإيجاد رقم المدار (ن) نستخدم: " + D[0],
+    "لإيجاد رقم المدار (ن) نستخدم: " + D[1],
+    "لإيجاد رقم المستوى (ن) نستخدم: " + D[2]
+  ];
+  const EX1 = [E[0], E2[0], E3[0]], EX2 = [E[1], E2[1], E3[1]];
+  lessonContent["5-1"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, use: U[i],
+      example: Object.assign({ label: "مثال (1)" }, EX1[i]), example2: Object.assign({ label: "مثال (2)" }, EX2[i]) })),
+    practice: F.map((f, i) => ({ title: T[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثاني (الوحدة الخامسة): كمية التحرك الزاوي للإلكترون ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const rd = (x) => Math.round(x * 10) / 10;
+  const kz = S("كت", "زاوي"), h = L("h"), e = "10<sup>−34</sup>";
+  const F = [kz + " = " + frac("ن " + h, "2π")];
+  const T = ["القانون: كمية التحرك الزاوي للإلكترون"];
+  const O = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"];
+  const HC = L("6.625 × " + e);
+  const Q = (n) => "احسب كمية التحرك الزاوي لإلكترون يدور في المدار " + O[n] + " لذرة الهيدروجين علماً بأن ثابت بلانك " + HC + " جول/ث.";
+  const dat = (n) => "ن = " + n + " ، " + h + " = " + HC + " جول/ث";
+  const sub = (n) => kz + " = " + frac(L(n + " × 6.625 × " + e), L("2 × 3.14"));
+  const E = [{ q: Q(2),
+    solution: SOL(dat(2), "كمية التحرك الزاوي للإلكترون (" + kz + ")", F[0], sub(2) + " = " + frac(L("13.25 × " + e), L("6.28"))),
+    result: kz + " = " + L(rd(2 * 6.625 / 6.28) + " × " + e) + " جول.ث (تقريباً " + L("2 × " + e) + ")" }];
+  const GN = [
+    () => { const n = rndPick([1, 2, 3, 4, 5, 6]), a = rd(n * 6.625 / 6.28);
+      return mkQ(Q(n) + " الجواب " + L("......... × " + e) + " جول.ث",
+        kz + " = ن " + h + " ÷ 2π = " + L(n + " × 6.625 ÷ 6.28") + " ≈ " + L(nf(a) + " × " + e) + " جول.ث", a,
+        [rd(n * 6.625), rd(6.625 / 6.28), rd(n * 6.625 / 3.14)], void 0,
+        SOL(dat(n), "كمية التحرك الزاوي للإلكترون (" + kz + ")", F[0], sub(n)),
+        kz + " ≈ " + L(nf(a) + " × " + e) + " جول.ث"); }
+  ];
+  lessonContent["5-2"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون الأول", formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة 5 الدرس الثالث: كمية الطاقة الممتصة أو المشعة ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const sg = (x) => (x < 0 ? "−" + nf(-x) : nf(x));
+  const sl = (x) => L(sg(x)), pr = (x) => L("(" + sg(x) + ")");
+  const ti = S("طا", "i"), tf = S("طا", "f");
+  const F = [ "طا = " + ti + " − " + tf ];
+  const T = ["القانون: كمية الطاقة الممتصة أو المشعة"];
+  const Q = "انتقل إلكترون في ذرة الهيدروجين من مستوى طاقته (";
+  const sol = (a, b) => SOL(ti + " = " + sg(a) + " أ.ف ، " + tf + " = " + sg(b) + " أ.ف", "طاقة الإشعاع الناتج (طا)", F[0],
+    "طا = " + sg(a) + " − " + pr(b) + " = " + sg(a) + " + " + nf(-b));
+  const E = [ { q: Q + "−0.85 أ.ف) إلى آخر طاقته (−3.4 أ.ف). احسب طاقة الإشعاع الناتج.",
+    solution: sol(-0.85, -3.4), result: "طا = 2.55 أ.ف" } ];
+  const GN = [
+    () => { const p = rndPick([[-0.85, -1.51], [-0.85, -13.6], [-1.51, -3.4], [-1.51, -13.6], [-3.4, -13.6]]), a = p[0], b = p[1], r = r2(a - b);
+      return mkQ(Q + sg(a) + " أ.ف) إلى آخر طاقته (" + sg(b) + " أ.ف). طاقة الإشعاع الناتج تساوي ......... أ.ف",
+        "طا = " + sg(a) + " − " + pr(b) + " = " + sg(a) + " + " + nf(-b) + " = " + nf(r) + " أ.ف", r,
+        [r2(a + b), -r, r2(-a - b)], void 0, sol(a, b), "طا = " + nf(r) + " أ.ف"); }
+  ];
+  lessonContent["5-3"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون الأول", formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة 6 الدرس الأول: جهد الإيقاف ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r3 = (x) => Math.round(x * 1000) / 1000;
+  const ta = S("طا", "ع"), jh = S("جـ", "ه"), se = S("ش", "e"), ke = S("ك", "e");
+  const e = "10<sup>−19</sup>";
+  const F = [ta + " = " + jh + " × " + se];
+  const T = ["القانون: الطاقة الحركية العظمى"];
+  const NT = [ke + " = " + L("9.1 × 10<sup>−31</sup>") + " كجم ، " + se + " = " + L("1.6 × 10<sup>−19</sup>") + " كولوم"];
+  const Q = (v) => "إذا كان مقدار جهد الإيقاف للإلكترونات المنبعثة من سطح المهبط هو " + v + " فولت، فاحسب الطاقة الحركية العظمى للإلكترونات المنبعثة.";
+  const sol = (v) => SOL(jh + " = " + v + " فولت ، " + se + " = " + L("1.6 × " + e) + " كولوم", "الطاقة الحركية العظمى (" + ta + ")", F[0],
+    ta + " = " + v + " × " + L("1.6 × " + e) + " = " + L(nf(r3(v * 1.6)) + " × " + e));
+  const E = [ { q: Q("0.36"), solution: sol("0.36"), result: ta + " = " + L("0.576 × " + e) + " جول" } ];
+  const GN = [
+    () => { const v = rndPick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8, 1.2, 1.5, 2]), a = r3(v * 1.6);
+      return mkQ("الطاقة الحركية العظمى للإلكترونات المنبعثة إذا كان جهد الإيقاف " + v + " فولت تساوي " + L("......... × " + e) + " جول",
+        ta + " = " + jh + " × " + se + " = " + v + " × " + L("1.6 × " + e) + " = " + L(nf(a) + " × " + e) + " جول", a,
+        [r3(a * 10), r3(a / 10), r3(v / 1.6)], void 0, sol(v), ta + " = " + L(nf(a) + " × " + e) + " جول"); }
+  ];
+  lessonContent["6-1"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, note: NT[i], example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون الأول", formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة 6 الدرس الثاني: تفسير أينشتاين ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const r4 = (x) => Math.round(x * 1e4) / 1e4;
+  const ta = "طا", h = L("h"), lam = L("λ"), c = S("ع", "ض");
+  const e = "10<sup>−19</sup>";
+  const w0 = S(L("ω"), "0"), f0 = S(L("f"), "0"), r2 = (x) => Math.round(x * 1e2) / 1e2, lam0 = S(L("λ"), "0");
+  const fs = L("f");
+  const F = [ta + " = " + h + " f = " + frac(h + " " + c, lam), f0 + " = " + frac(w0, h), w0 + " = " + frac(h + " " + c, lam0), fs + " = " + frac(ta, h)];
+  const T = ["القانون: طاقة الفوتون", "القانون: التردد الحرج", "القانون: دالة الشغل", "القانون: تردد الضوء الساقط"];
+  const NT = [c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), h + " = " + L("6.625 × 10<sup>−34</sup>"), c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), h + " = " + L("6.625 × 10<sup>−34</sup>")];
+  const Q = (l) => "أسقطت حزمة ضوئية طول موجتها (" + l + ") أنجستروم، فإن طاقة الفوتون تساوي ......... جول";
+  const sol = (l) => { const a = r4(19875 / l);
+    return SOL(lam + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"),
+      "طاقة الفوتون (" + ta + ")", F[0],
+      ta + " = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L(l + " × 10<sup>−10</sup>")) + " = " + frac(L("19.875 × 10<sup>−26</sup>"), L(l + " × 10<sup>−10</sup>")) + " = " + L(nf(a) + " × " + e)); };
+  const E = [ { q: Q(5000), solution: sol(5000), result: ta + " = " + L("3.975 × " + e) + " جول = " + L("397.5 × 10<sup>−21</sup>") + " جول" },
+    { q: ((w) => "إذا علمت أن الطاقة اللازمة لنزع إلكترون من سطح معدن هي " + w + " أ.ف، فما مقدار التردد الحرج " + f0 + " ؟")(2.48), solution: ((w) => { const a = r2(w * 16 / 6.625); return SOL(w0 + " = " + w + " أ.ف = " + L(w + " × 1.6 × 10<sup>−19</sup>") + " جول ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), "التردد الحرج (" + f0 + ")", F[1], f0 + " = " + frac(L(w + " × 1.6 × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>"))); })(2.48), result: f0 + " = " + L("5.99 × 10<sup>14</sup>") + " هرتز" },
+    { q: "إذا علمت أن الطول الموجي اللازم لنزع إلكترون من سطح فلز " + 4200 + " أنجستروم، فما مقدار دالة الشغل " + w0 + " ؟", solution: ((l) => SOL(lam0 + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), "دالة الشغل (" + w0 + ")", F[2], w0 + " = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L(l + " × 10<sup>−10</sup>")) + " = " + frac(L("19.875 × 10<sup>−26</sup>"), L(l + " × 10<sup>−10</sup>"))))(4200), result: w0 + " = " + L("4.7321 × 10<sup>−19</sup>") + " جول" }
+  ];
+  const solF = (p) => SOL(ta + " = " + L(p + " × 10<sup>−19</sup>") + " جول ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), "تردد الضوء الساقط (" + fs + ")", F[3], fs + " = " + frac(L(p + " × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>")));
+  E.push({ q: "سقط ضوء طاقته " + L("6.24 × 10<sup>−19</sup>") + " جول. أوجد تردد الضوء الساقط.", solution: solF("6.24"), result: fs + " = " + L("9.42 × 10<sup>14</sup>") + " هرتز" });
+  const GN = [
+    () => { const l = rndPick([1500, 2500, 3000, 3750, 5000, 6250, 7500]), a = r4(19875 / l);
+      return mkQ(Q(l).replace("تساوي ......... جول", "تساوي " + L("......... × " + e) + " جول"),
+        ta + " = " + frac(h + " " + c, lam) + " = " + L(nf(a) + " × " + e) + " جول", a,
+        [r4(a * 10), r4(a / 10), r4(a * 2)], void 0, sol(l), ta + " = " + L(nf(a) + " × " + e) + " جول"); }
+    ,
+    () => { const w = rndPick([2.07, 2.48, 3.1, 4.14, 4.97]), a = r2(w * 16 / 6.625);
+      return mkQ("إذا علمت أن الطاقة اللازمة لنزع إلكترون من سطح معدن هي " + w + " أ.ف، فإن التردد الحرج " + f0 + " يساوي " + L("......... × 10<sup>14</sup>") + " هرتز",
+        f0 + " = " + frac(w0, h) + " = " + frac(L(w + " × 1.6 × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>")) + " = " + L(nf(a) + " × 10<sup>14</sup>") + " هرتز", a,
+        [r2(a * 10), r2(a / 10), r2(a * 1.6)], void 0,
+        SOL(w0 + " = " + w + " أ.ف = " + L(w + " × 1.6 × 10<sup>−19</sup>") + " جول ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), "التردد الحرج (" + f0 + ")", F[1], f0 + " = " + frac(L(w + " × 1.6 × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>"))), f0 + " = " + L(nf(a) + " × 10<sup>14</sup>") + " هرتز"); }
+    ,
+    () => { const l = rndPick([1500, 2500, 3000, 3750, 5000, 6250, 7500]), a = r4(19875 / l);
+      return mkQ("إذا علمت أن الطول الموجي اللازم لنزع إلكترون من سطح فلز " + l + " أنجستروم، فإن دالة الشغل " + w0 + " تساوي " + L("......... × 10<sup>−19</sup>") + " جول",
+        w0 + " = " + frac(h + " " + c, lam0) + " = " + frac(L("19.875 × 10<sup>−26</sup>"), L(l + " × 10<sup>−10</sup>")) + " = " + L(nf(a) + " × 10<sup>−19</sup>") + " جول", a,
+        [r4(a * 10), r4(a / 10), r4(a * 2)], void 0, ((l) => SOL(lam0 + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>"), "دالة الشغل (" + w0 + ")", F[2], w0 + " = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L(l + " × 10<sup>−10</sup>")) + " = " + frac(L("19.875 × 10<sup>−26</sup>"), L(l + " × 10<sup>−10</sup>"))))(l), w0 + " = " + L(nf(a) + " × 10<sup>−19</sup>") + " جول"); }
+    ,
+    () => { const m = rndPick([2, 4, 6, 8, 10]), p = r4(m * 6.625 / 10);
+      return mkQ("سقط ضوء طاقته " + L(p + " × 10<sup>−19</sup>") + " جول، فإن تردد الضوء الساقط يساوي " + L("......... × 10<sup>14</sup>") + " هرتز",
+        fs + " = " + frac(ta, h) + " = " + frac(L(p + " × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>")) + " = " + L(m + " × 10<sup>14</sup>") + " هرتز", m,
+        [m * 10, r4(m / 10), m * 2], void 0, solF(p), fs + " = " + L(m + " × 10<sup>14</sup>") + " هرتز"); }
+  ];
+  lessonContent["6-2"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, note: NT[i], example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: ["القانون الأول", "القانون الثاني", "القانون الثالث", "القانون الرابع"][i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الأول (الوحدة 4): الرادار ----
+(function () {
+  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  const V = "3×10<sup>8</sup>";
+  const F = [
+    "بعد الهدف = سرعة الموجات × نصف زمن ذهاب وإياب الموجات",
+    "زمن ذهاب وإياب الموجات = " + frac("بعد الهدف", "سرعة الموجات") + " × 2"
+  ];
+  const T = ["القانون الأول", "القانون الثاني"];
+  const Q = "رادار يرسل موجات سرعتها " + V + " م/ث، ";
+  const E = [
+    { q: "إذا كان الزمن الكلي الذي تستغرقه موجة لاسلكية لمحطة الرادار للذهاب والإياب هو " + frac("4", "30") + " ثانية. فكم يكون بعد الهدف عن المحطة مقدراً بالكيلومتر؟",
+      solution: SOL("سرعة الموجات = " + V + " م/ث ، زمن الذهاب والإياب = " + frac("4", "30") + " ث", "بعد الهدف بالكيلومتر",
+        "بعد الهدف = السرعة × نصف الزمن",
+        "بعد الهدف = " + V + " × " + frac("1", "2") + " × " + frac("4", "30") + " = 2×10<sup>7</sup> متر = 2×10<sup>4</sup> كيلومتر"),
+      result: "بعد الهدف = 2×10<sup>4</sup> كيلومتر" },
+    { q: "محطة رادار تبعد عن هدف 2×10<sup>4</sup> كيلومتر. فكم يكون الزمن الكلي الذي تستغرقه الموجة اللاسلكية للذهاب والإياب؟ (سرعة الموجات " + V + " م/ث)",
+      solution: SOL("سرعة الموجات = " + V + " م/ث ، بعد الهدف = 2×10<sup>4</sup> كم = 2×10<sup>7</sup> م", "زمن الذهاب والإياب",
+        F[1],
+        "الزمن = " + frac("2×10<sup>7</sup>", V) + " × 2 = " + frac("4", "30")),
+      result: "زمن الذهاب والإياب = " + frac("4", "30") + " ثانية" }
+  ];
+  const GN = [
+    () => { const a = rndPick([2, 4, 6, 8, 10, 12]), d = 5000 * a;
+      return mkQ("إذا كان الزمن الكلي الذي تستغرقه موجة لاسلكية لمحطة الرادار للذهاب والإياب هو " + frac(String(a), "30") + " ثانية. فبعد الهدف عن المحطة يساوي ......... كم",
+        "بعد الهدف = " + V + " × ½ × " + a + "/30 = " + (d * 1000) + " م = " + d + " كم", d, [d * 2, d * 1000, d / 2], void 0,
+        SOL("سرعة الموجات = " + V + " م/ث ، زمن الذهاب والإياب = " + frac(String(a), "30") + " ث", "بعد الهدف بالكيلومتر", "بعد الهدف = السرعة × نصف الزمن",
+          "بعد الهدف = " + V + " × " + frac("1", "2") + " × " + frac(String(a), "30") + " = " + (d * 1000) + " متر = " + d + " كيلومتر"),
+        "بعد الهدف = " + d + " كيلومتر"); },
+    () => { const d = rndPick([15000, 30000, 45000, 60000, 75000, 90000]), t = r6(d / 150000);
+      return mkQ("محطة رادار تبعد عن هدف " + d + " كيلومتر. الزمن الكلي للذهاب والإياب يساوي ......... ث (سرعة الموجات " + V + " م/ث)",
+        "الزمن = (" + (d * 1000) + " ÷ " + V + ") × 2 = " + t + " ث", t, [r6(t / 2), r6(t * 2), r6(t / 1000)], void 0,
+        SOL("سرعة الموجات = " + V + " م/ث ، بعد الهدف = " + d + " كم = " + (d * 1000) + " م", "زمن الذهاب والإياب", F[1],
+          "الزمن = " + frac(String(d * 1000), V) + " × 2 = " + t),
+        "زمن الذهاب والإياب = " + t + " ثانية"); }
+  ];
+  const N = ["الأول", "الثاني"];
+  lessonContent["4-1"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الوحدة 6 الدرس الثالث: الأشعة السينية ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const h = L("h"), lam = L("λ"), c = S("ع", "ض"), q = S("ش", "e"), fs = L("f");
+  const F = ["جـ = " + frac(h + " " + fs, q) + " = " + frac(h + " " + c, q + " " + lam), fs + " = " + frac("جـ " + q, h), "طا = " + h + " " + fs + " = " + frac(h + " " + c, lam),
+    frac(h, q) + " = " + frac("جـ", fs) + " = " + frac("جـ " + lam, c)];
+  const T = ["القانون: فرق الجهد في أنبوب الأشعة السينية", "القانون: أعلى تردد للأشعة السينية", "القانون: طاقة الأشعة السينية", "القانون: النسبة h ÷ ش<sub>e</sub>"];
+  const NT = [c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، " + q + " = " + L("1.6 × 10<sup>−19</sup>") + " كولوم", h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، " + q + " = " + L("1.6 × 10<sup>−19</sup>") + " كولوم", c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، 1 أ.ف = " + L("1.6 × 10<sup>−19</sup>") + " جول", c + " = " + L("3 × 10<sup>8</sup>") + " م/ث"];
+  const Q = (l) => "احسب فرق الجهد الذي يجب أن تتعجل به الإلكترونات في أنبوب الأشعة السينية بحيث يكون أقصر الأطوال الموجية في طيف الأشعة السينية يساوي " + (l == 1 ? "واحد" : l) + " أنجستروم.";
+  const sol = (l) => SOL(lam + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، " + q + " = " + L("1.6 × 10<sup>−19</sup>") + " كولوم", "فرق الجهد (جـ)", F[0].split(" = ")[0] + " = " + frac(h + " " + c, q + " " + lam),
+    "جـ = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L("1.6 × 10<sup>−19</sup> × " + l + " × 10<sup>−10</sup>")));
+  const r2 = (x) => Math.round(x * 1e2) / 1e2;
+  const sol2 = (v) => SOL("جـ = " + L(v + " فولت") + " ، " + h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، " + q + " = " + L("1.6 × 10<sup>−19</sup>") + " كولوم", "أعلى تردد (f)", F[1],
+    fs + " = " + frac(L(v + " × 1.6 × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>")));
+  const sol3 = (l) => SOL(lam + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث ، " + h + " = " + L("6.625 × 10<sup>−34</sup>") + " ، 1 أ.ف = " + L("1.6 × 10<sup>−19</sup>") + " جول", "الطاقة بالإلكترون فولت (طا)", F[2],
+    "طا = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L(l + " × 10<sup>−10</sup>")) + " ÷ " + L("1.6 × 10<sup>−19</sup>"));
+  const sol4 = (v, l) => SOL("جـ = " + L(v + " فولت") + " ، " + lam + " = " + l + " أنجستروم = " + L(l + " × 10<sup>−10</sup>") + " م ، " + c + " = " + L("3 × 10<sup>8</sup>") + " م/ث", "النسبة " + frac(h, q), F[3],
+    frac(h, q) + " = " + frac(L(v + " × " + l + " × 10<sup>−10</sup>"), L("3 × 10<sup>8</sup>")));
+  const E = [{ q: Q(1), solution: sol(1), result: "جـ = " + L("12421.9") + " ≈ " + L("12422") + " فولت" },
+    { q: "إذا كان فرق الجهد بين طرفي أنبوبة الأشعة السينية هو " + L("25 × 10<sup>3</sup>") + " فولت، احسب أعلى تردد للأشعة السينية المنبعثة.", solution: sol2("25 × 10<sup>3</sup>"), result: fs + " = " + L("6.04 × 10<sup>18</sup>") + " هرتز" },
+    { q: "إذا كان الطول الموجي للأشعة السينية هو (5) أنجستروم، فما مقدار طاقتها بالإلكترون فولت؟", solution: sol3(5), result: "طا = " + L("2484") + " أ.ف" },
+    { q: "من أجل إنتاج طول موجي مقداره (1.4) أنجستروم من هدف نحاسي في أنبوبة الأشعة السينية، يجب أن يطبق فرق جهد بين طرفي الأنبوبة مقداره (9000) فولت. احسب النسبة " + frac(h, q) + " .", solution: sol4(9000, 1.4), result: frac(h, q) + " = " + L("42 × 10<sup>−16</sup>") + " جول.ث/كولوم" }];
+  const GN = [
+    () => { const l = rndPick([1, 2, 0.5, 4, 5]), a = Math.round(12421.875 / l);
+      return mkQ("أنبوب أشعة سينية، أقصر طول موجي في طيفه " + l + " أنجستروم. فرق الجهد اللازم لتعجيل الإلكترونات يساوي ......... فولت (تقريباً)",
+        "جـ = " + frac(h + " " + c, q + " " + lam) + " = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L("1.6 × 10<sup>−19</sup> × " + l + " × 10<sup>−10</sup>")) + " ≈ " + a + " فولت", a,
+        [a * 10, Math.round(a / 10), a * 2], void 0, sol(l), "جـ ≈ " + a + " فولت"); },
+    () => { const v = rndPick([10, 20, 25, 30, 40, 50]), a = r2(v * 1000 * 1.6 / 6.625 / 1e3), vv = v + " × 10<sup>3</sup>";
+      return mkQ("إذا كان فرق الجهد بين طرفي أنبوبة الأشعة السينية هو " + L(vv) + " فولت، فإن أعلى تردد للأشعة السينية المنبعثة يساوي " + L("......... × 10<sup>18</sup>") + " هرتز (تقريباً)",
+        fs + " = " + frac("جـ " + q, h) + " = " + frac(L(vv + " × 1.6 × 10<sup>−19</sup>"), L("6.625 × 10<sup>−34</sup>")) + " ≈ " + L(a + " × 10<sup>18</sup>") + " هرتز", a,
+        [r2(a * 10), r2(a / 10), r2(a * 1.6)], void 0, sol2(vv), fs + " ≈ " + L(a + " × 10<sup>18</sup>") + " هرتز"); },
+    () => { const l = rndPick([1, 2, 4, 5, 10, 0.5]), a = Math.round(12421.875 / l);
+      return mkQ("إذا كان الطول الموجي للأشعة السينية هو (" + l + ") أنجستروم، فإن طاقتها تساوي ......... أ.ف (تقريباً)",
+        "طا = " + frac(h + " " + c, lam) + " = " + frac(L("6.625 × 10<sup>−34</sup> × 3 × 10<sup>8</sup>"), L(l + " × 10<sup>−10</sup>")) + " ÷ " + L("1.6 × 10<sup>−19</sup>") + " ≈ " + a + " أ.ف", a,
+        [a * 10, Math.round(a / 10), a * 2], void 0, sol3(l), "طا ≈ " + a + " أ.ف"); },
+    () => { const v = rndPick([3000, 6000, 9000, 12000, 15000]), l = rndPick([1, 1.5, 2, 1.4, 0.5]), a = Math.round(v * l / 300 * 100) / 100;
+      return mkQ("لإنتاج طول موجي (" + l + ") أنجستروم في أنبوبة الأشعة السينية يطبق فرق جهد (" + v + ") فولت. النسبة " + frac(h, q) + " تساوي " + L("......... × 10<sup>−16</sup>") + " جول.ث/كولوم",
+        frac(h, q) + " = " + frac("جـ " + lam, c) + " = " + frac(L(v + " × " + l + " × 10<sup>−10</sup>"), L("3 × 10<sup>8</sup>")) + " = " + L(a + " × 10<sup>−16</sup>") + " جول.ث/كولوم", a,
+        [Math.round(a * 10 * 100) / 100, Math.round(a / 10 * 100) / 100, Math.round(a * 2 * 100) / 100], void 0, sol4(v, l), frac(h, q) + " = " + L(a + " × 10<sup>−16</sup>") + " جول.ث/كولوم"); }
+  ];
+  lessonContent["6-3"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, note: NT[i], example: Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) })),
+    practice: F.map((f, i) => ({ title: ["القانون الأول", "القانون الثاني", "القانون الثالث", "القانون الرابع"][i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الثاني: التصادم في بعدين (التصادم المرن) ----
+(function () {
+  const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+  const k1 = S("ك", "1"), k2 = S("ك", "2"), u1 = S("ع", "1"), u2 = S("ع", "2"),
+    vb = '<span style="text-decoration:overline">ع</span>', ah = "هـ", ks = S("ك", "س"), vs = S("ع", "س"), kp = S("ك", "ص"), vp = S("ع", "ص"),
+    p1 = S("ع′", "1"), p2 = S("ع′", "2"), a1 = S("هـ", "1"), a2 = S("هـ", "2"), h2 = frac("1", "2");
+  const den1 = k1 + " جا(" + a1 + " + " + a2 + ")", den2 = k2 + " جا(" + a1 + " + " + a2 + ")";
+  const num = "(" + k1 + u1 + " + " + k2 + u2 + ")";
+  const wf = (n, d) => '<span class="fr" style="min-width:60%">' + '<span style="align-self:stretch;text-align:center;border-bottom:2px solid currentColor;padding-bottom:3px">' + n + '</span><span style="padding-top:3px">' + d + '</span></span>';
+  const F = [
+    p1 + " = " + frac(num + " جا" + a2, den1),
+    p2 + " = " + frac(num + " جا" + a1, den2),
+    p1 + " = (" + u1 + " + " + u2 + ") جا" + a2,
+    p2 + " = (" + u1 + " + " + u2 + ") جا" + a1,
+    "(1) &nbsp;" + k1 + u1 + " = (" + k1 + " + " + k2 + ") " + vb + " جتا" + ah + "<br><br>(2) &nbsp;⇐ &nbsp;" + vb + " = " + wf(ks + vs, "(" + k1 + " + " + k2 + ") جتا" + ah),
+    "(1) &nbsp;" + k2 + u2 + " = (" + k1 + " + " + k2 + ") " + vb + " جا" + ah + "<br><br>(2) &nbsp;⇐ &nbsp;" + vb + " = " + wf(kp + vp, "(" + k1 + " + " + k2 + ") جا" + ah)
+  ];
+  const T = ["القانون الأول: سرعة الجزيء الأول بعد التصادم", "القانون الثاني: سرعة الجزيء الثاني بعد التصادم",
+    "حالة خاصة: ك1 = ك2 ، هـ1 + هـ2 = 90° (سرعة الأول)", "حالة خاصة: ك1 = ك2 ، هـ1 + هـ2 = 90° (سرعة الثاني)",
+    "تصادم غير مرن: على محور السينات (شرقاً)", "تصادم غير مرن: على محور الصادات (شمالاً)"];
+  const Q = "جزيء من جزيئات غاز سرعته 300 م/ث اصطدم اصطداماً مرناً بجزيء آخر له نفس الكتلة وهو ساكن مبدئياً، وبعد التصادم تحرك الجزيء الأول في اتجاه يصنع زاوية 30° مع اتجاهه الابتدائي، وتحركا في اتجاهين متعامدين. ";
+  const GV = "ك1 = ك2 = ك ، " + u1 + " = 300 م/ث ، " + u2 + " = 0 ، " + a1 + " = 30° ، " + a2 + " = 60°";
+  const r3 = frac(rad("3"), "2");
+  const E = [
+    { q: Q + "أوجد سرعة الجزيء الأول بعد التصادم.",
+      solution: SOL(GV, "سرعة الجزيء الأول بعد التصادم (" + p1 + ")", F[0],
+        p1 + " = " + frac("(ك × 300 + ك × 0) جا60°", "ك جا(30° + 60°)") + " = " + frac("300 جا60°", "جا90°") + " = 300 × " + r3),
+      result: p1 + " = 150" + rad("3") + " ≈ 260 م/ث" },
+    { q: Q + "أوجد سرعة الجزيء الثاني بعد التصادم.",
+      solution: SOL(GV, "سرعة الجزيء الثاني بعد التصادم (" + p2 + ")", F[1],
+        p2 + " = " + frac("(ك × 300 + ك × 0) جا30°", "ك جا(30° + 60°)") + " = " + frac("300 جا30°", "جا90°") + " = 300 × " + h2),
+      result: p2 + " = 150 م/ث" },
+    { q: Q + "أوجد سرعة الجزيء الأول بعد التصادم.",
+      solution: SOL(GV, "سرعة الجزيء الأول بعد التصادم (" + p1 + ")", F[2],
+        p1 + " = (300 + 0) جا60° = 300 × " + r3),
+      result: p1 + " = 150" + rad("3") + " ≈ 260 م/ث" },
+    { q: Q + "أوجد سرعة الجزيء الثاني بعد التصادم.",
+      solution: SOL(GV, "سرعة الجزيء الثاني بعد التصادم (" + p2 + ")", F[3],
+        p2 + " = (300 + 0) جا30° = 300 × " + h2),
+      result: p2 + " = 150 م/ث" },
+    { q: "استقرت رصاصة كتلتها 8 جم تتحرك أفقياً في قطعة خشبية ساكنة كتلتها 9 جم فتحركتا معاً بنفس الاتجاه بسرعة 40 سم/ث. فأوجد سرعة الرصاصة قبل اصطدامها بالقطعة الخشبية.",
+      solution: SOL("ك1 = 8 جم ، ك2 = 9 جم ، " + u2 + " = 0 ، " + vb + " = 40 سم/ث", "سرعة الرصاصة قبل التصادم (" + u1 + ")", k1 + u1 + " + " + k2 + u2 + " = (" + k1 + " + " + k2 + ") " + vb,
+        "8 × " + u1 + " + 0 = <span dir=\"ltr\" style=\"unicode-bidi:isolate\">(8 + 9)</span> × 40 = 17 × 40 ⇐ " + u1 + " = " + frac("17 × 40", "8")),
+      result: u1 + " = 85 سم/ث" }
+  ];
+  const clean = (x) => Math.round(x * 100) / 100 === x;
+  const GN = [
+    () => { let a, b, c, d, r;
+      do { a = rndPick([1, 2, 3, 4]); b = rndPick([1, 2, 3, 4]); c = rndPick([100, 200, 300, 400, 500]); d = rndPick([0, 100, 200]); r = (a * c + b * d) / (2 * a); } while (!clean(r));
+      const n = a * c + b * d;
+      const sol = SOL("ك1 = " + a + " كجم ، ك2 = " + b + " كجم ، " + u1 + " = " + c + " م/ث ، " + u2 + " = " + d + " م/ث ، " + a1 + " = 60° ، " + a2 + " = 30°", "سرعة الجزيء الأول بعد التصادم (" + p1 + ")", F[0],
+        p1 + " = " + frac("(" + a + " × " + c + " + " + b + " × " + d + ") جا30°", a + " جا(60° + 30°)") + " = " + frac(String(n), String(2 * a)));
+      return mkQ("اصطدم جزيء كتلته ك1 = " + a + " كجم وسرعته " + c + " م/ث اصطداماً مرناً بجزيء آخر كتلته ك2 = " + b + " كجم وسرعته " + d + " م/ث، فتحرك الأول بزاوية هـ1 = 60° والثاني بزاوية هـ2 = 30°. سرعة الجزيء الأول بعد التصادم تساوي ......... م/ث",
+        p1 + " = " + frac(num + " جا" + a2, den1) + " = " + n + " × 0.5 ÷ " + a + " = " + nf(r) + " م/ث", r, [2 * r, r / 2, n / 2], void 0, sol, p1 + " = " + nf(r) + " م/ث"); },
+    () => { let a, b, c, d, r;
+      do { a = rndPick([1, 2, 3, 4]); b = rndPick([1, 2, 3, 4]); c = rndPick([100, 200, 300, 400, 500]); d = rndPick([0, 100, 200]); r = (a * c + b * d) / (2 * b); } while (!clean(r));
+      const n = a * c + b * d;
+      const sol = SOL("ك1 = " + a + " كجم ، ك2 = " + b + " كجم ، " + u1 + " = " + c + " م/ث ، " + u2 + " = " + d + " م/ث ، " + a1 + " = 30° ، " + a2 + " = 60°", "سرعة الجزيء الثاني بعد التصادم (" + p2 + ")", F[1],
+        p2 + " = " + frac("(" + a + " × " + c + " + " + b + " × " + d + ") جا30°", b + " جا(30° + 60°)") + " = " + frac(String(n), String(2 * b)));
+      return mkQ("اصطدم جزيء كتلته ك1 = " + a + " كجم وسرعته " + c + " م/ث اصطداماً مرناً بجزيء آخر كتلته ك2 = " + b + " كجم وسرعته " + d + " م/ث، فتحرك الأول بزاوية هـ1 = 30° والثاني بزاوية هـ2 = 60°. سرعة الجزيء الثاني بعد التصادم تساوي ......... م/ث",
+        p2 + " = " + frac(num + " جا" + a1, den2) + " = " + n + " × 0.5 ÷ " + b + " = " + nf(r) + " م/ث", r, [2 * r, r / 2, n / 2], void 0, sol, p2 + " = " + nf(r) + " م/ث"); },
+    () => { const c = rndPick([100, 200, 300, 400, 500, 600]), d = rndPick([0, 100, 200]), r = (c + d) / 2;
+      const sol = SOL("ك1 = ك2 ، " + u1 + " = " + c + " م/ث ، " + u2 + " = " + d + " م/ث ، " + a1 + " = 60° ، " + a2 + " = 30°", "سرعة الجزيء الأول بعد التصادم (" + p1 + ")", F[2],
+        p1 + " = (" + c + " + " + d + ") جا30° = " + (c + d) + " × " + h2);
+      return mkQ("اصطدم جزيء سرعته " + c + " م/ث اصطداماً مرناً بجزيء آخر له نفس الكتلة وسرعته " + d + " م/ث، فتحرك الأول بزاوية هـ1 = 60° والثاني بزاوية هـ2 = 30° (متعامدان). سرعة الجزيء الأول بعد التصادم تساوي ......... م/ث",
+        p1 + " = (" + u1 + " + " + u2 + ") جا" + a2 + " = " + (c + d) + " × 0.5 = " + nf(r) + " م/ث", r, [c + d, r / 2, r * 2], void 0, sol, p1 + " = " + nf(r) + " م/ث"); },
+    () => { const c = rndPick([100, 200, 300, 400, 500, 600]), d = rndPick([0, 100, 200]), r = (c + d) / 2;
+      const sol = SOL("ك1 = ك2 ، " + u1 + " = " + c + " م/ث ، " + u2 + " = " + d + " م/ث ، " + a1 + " = 30° ، " + a2 + " = 60°", "سرعة الجزيء الثاني بعد التصادم (" + p2 + ")", F[3],
+        p2 + " = (" + c + " + " + d + ") جا30° = " + (c + d) + " × " + h2);
+      return mkQ("اصطدم جزيء سرعته " + c + " م/ث اصطداماً مرناً بجزيء آخر له نفس الكتلة وسرعته " + d + " م/ث، فتحرك الأول بزاوية هـ1 = 30° والثاني بزاوية هـ2 = 60° (متعامدان). سرعة الجزيء الثاني بعد التصادم تساوي ......... م/ث",
+        p2 + " = (" + u1 + " + " + u2 + ") جا" + a1 + " = " + (c + d) + " × 0.5 = " + nf(r) + " م/ث", r, [c + d, r / 2, r * 2], void 0, sol, p2 + " = " + nf(r) + " م/ث"); },
+    () => { let a, b, c, r;
+      do { a = rndPick([2, 4, 5, 8, 10, 20]); b = rndPick([5, 9, 10, 16, 20, 40]); c = rndPick([10, 20, 30, 40, 50, 60]); r = (a + b) * c / a; } while (!clean(r) || r === c);
+      const t = a + b;
+      const sol = SOL("ك1 = " + a + " جم ، ك2 = " + b + " جم ، " + u2 + " = 0 ، " + vb + " = " + c + " سم/ث", "سرعة الرصاصة قبل التصادم (" + u1 + ")", k1 + u1 + " + " + k2 + u2 + " = (" + k1 + " + " + k2 + ") " + vb,
+        a + " × " + u1 + " + 0 = <span dir=\"ltr\" style=\"unicode-bidi:isolate\">(" + a + " + " + b + ")</span> × " + c + " = " + t + " × " + c + " ⇐ " + u1 + " = " + frac(t + " × " + c, String(a)));
+      return mkQ("استقرت رصاصة كتلتها " + a + " جم تتحرك أفقياً في قطعة خشبية ساكنة كتلتها " + b + " جم فتحركتا معاً بنفس الاتجاه بسرعة " + c + " سم/ث. سرعة الرصاصة قبل اصطدامها بالقطعة الخشبية تساوي ......... سم/ث",
+        a + " × " + u1 + " + 0 = " + t + " × " + c + " ⇐ " + u1 + " = " + (t * c) + " ÷ " + a + " = " + nf(r) + " سم/ث", r, [b * c / a, t * c, c], void 0, sol, u1 + " = " + nf(r) + " سم/ث"); }
+  ];
+  const N = ["الأول", "الثاني", "الثالث (حالة خاصة)", "الرابع (حالة خاصة)", "الخامس (تصادم غير مرن)"];
+  lessonContent["1-2"] = {
+    laws: F.map((f, i) => ({ title: T[i], formula: f, small: i >= 4, example: E[i] ? Object.assign({ label: "مثال (" + (i + 1) + ")" }, E[i]) : void 0 })),
+    practice: F.slice(0, 5).map((f, i) => ({ title: "القانون " + N[i], formula: f, gen: GN[i] }))
+  };
+})();
+
+// ---- الدرس الأول: تدريب اختيارات (نفس أمثلة القانون بأرقام مختلفة) ----
+const rndPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuf = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const nf = (x) => String(Math.round(x * 1e6) / 1e6);
+function mkQ(q, exp, correct, wrongs, fmt, sol, res) {
+  const vals = [correct];
+  wrongs.forEach((w) => { if (!vals.includes(w)) vals.push(w); });
+  for (let k = 2; vals.length < 4; k++) if (!vals.includes(correct * k)) vals.push(correct * k);
+  const choices = shuf(vals.slice(0, 4));
+  return { q: q, exp: exp, sol: sol, res: res, choices: choices.map(fmt === "sci" && Math.max.apply(null, choices) >= 1e5 ? sciAll : nf), correct: choices.indexOf(correct) };
+}
+const gen1 = () => {
+  const g = rndPick([100, 200, 250, 300, 400, 500, 600, 800, 1500]), v = rndPick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]);
+  const kg = g / 1000, ans = Math.round(kg * v * 1e6) / 1e6;
+  return mkQ("جسم كتلته " + g + " جرام يتحرك بسرعة " + v + " م/ث. كمية تحركه تساوي ......... كجم.م/ث",
+    "ك = " + g + " ÷ 1000 = " + nf(kg) + " كجم ، كت = ك × ع = " + nf(kg) + " × " + v + " = " + nf(ans) + " كجم.م/ث",
+    ans, [Math.round(ans * 10 * 1e6) / 1e6, g * v, Math.round(ans / 10 * 1e6) / 1e6], void 0,
+    SOL("ك = " + g + " جرام = " + g + " ÷ 1000 = " + nf(kg) + " كجم ، ع = " + v + " م/ث", "كمية التحرك (كت)", "كت = ك × ع", "كت = " + nf(kg) + " × " + v), "كت = " + nf(ans) + " كجم.م/ث");
+};
+const gen2 = () => {
+  const m = rndPick([2, 4, 5, 8, 10, 20]), v = rndPick([20, 30, 45, 50, 60, 75, 100, 150, 200]), P = m * v;
+  return mkQ("قذيفة تنطلق بزاوية مع الأفق، وكمية تحركها " + P + " كجم.م/ث وكتلتها " + m + " كجم. السرعة التي انطلقت بها تساوي ......... م/ث",
+    "ع = كت ÷ ك = " + P + " ÷ " + m + " = " + v + " م/ث", v, [v / 10, P * m, v * 10], void 0,
+    SOL("كت = " + P + " كجم.م/ث ، ك = " + m + " كجم", "السرعة (ع)", "ع = كت ÷ ك", "ع = " + P + " ÷ " + m), "ع = " + v + " م/ث");
+};
+lessonContent["1-1"].practice = [
+  { title: "القانون الأول", formula: "كت = ك × ع", gen: gen1 },
+  { title: "القانون الثاني", formula: "ع = كت ÷ ك", gen: gen2 }
+];
+
+// ---- الدرس الثالث: مثال لكل قانون + تدريب اختيارات (نفس مثال الصاروخ بأرقام مختلفة) ----
+const r6 = (x) => Math.round(x * 1e6) / 1e6;
+const sciAll = (x) => { const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9), m = r6(x / Math.pow(10, e)); return (m === 1 ? "" : nf(m) + " × ") + "10<sup>" + (e < 0 ? "−" + (-e) : e) + "</sup>"; };
+const sciF = (x) => (Math.abs(x) >= 1e5 ? sciAll(x) : nf(x));
+const L3 = lessonContent["1-3"];
+const T = (a, b) => S(a, b);
+const ex3 = [
+  { label: "مثال (1)",
+    q: "صاروخ كتلته 5 طن، عند إقلاعه يقذف غازات ساخنة من محركه بمعدل 250 كجم في الثانية بسرعة 4 كم/ث. احسب سرعة انطلاق الصاروخ.",
+    solution: SOL("ك غ = 250 كجم ، ز = 1 ث ، ع غ = 4 كم/ث = 4 × 10<sup>3</sup> م/ث ، ك ص = 5 طن = 5 × 10<sup>3</sup> كجم", "سرعة انطلاق الصاروخ " + T("ع", "ص"),
+      T("ك", "ص") + " × " + T("ع", "ص") + " = " + T("ك", "غ") + " × " + T("ع", "غ"),
+      T("ع", "ص") + " = " + frac("250 × 4 × 10<sup>3</sup>", "5 × 10<sup>3</sup>")),
+    result: T("ع", "ص") + " = 200 م/ث" },
+  { label: "مثال (2)",
+    q: "صاروخ يقذف غازات ساخنة من محركه بمعدل 250 كجم في الثانية بسرعة 4 كم/ث. احسب قوة دفع الصاروخ.",
+    solution: SOL("ك غ = 250 كجم ، ز = 1 ث ، ع غ = 4 × 10<sup>3</sup> م/ث", "قوة دفع الصاروخ " + T("ق", "د"),
+      T("ق", "د") + " = " + frac(T("ك", "غ") + " × " + T("ع", "غ"), "ز"),
+      T("ق", "د") + " = " + frac("250 × 4 × 10<sup>3</sup>", "1")),
+    result: T("ق", "د") + " = 10<sup>6</sup> نيوتن" },
+  { label: "مثال (3)",
+    q: "احسب وزن صاروخ كتلته 5 طن، علماً بأن د = 10 م/ث².",
+    solution: SOL("ك ص = 5 طن = 5 × 10<sup>3</sup> كجم ، د = 10 م/ث²", "وزن الصاروخ (و)", "و = " + T("ك", "ص") + " × د", "و = 5 × 10<sup>3</sup> × 10"),
+    result: "و = 5 × 10<sup>4</sup> نيوتن" },
+  { label: "مثال (4)",
+    q: "صاروخ قوة دفعه 10<sup>6</sup> نيوتن ووزنه 5 × 10<sup>4</sup> نيوتن. احسب القوة التي يصعد بها الصاروخ لأعلى.",
+    solution: SOL(T("ق", "د") + " = 10<sup>6</sup> نيوتن ، و = 5 × 10<sup>4</sup> نيوتن", "القوة التي يصعد بها الصاروخ (ق)", "ق = " + T("ق", "د") + " − و",
+      "ق = 10<sup>6</sup> − 5 × 10<sup>4</sup> = 100 × 10<sup>4</sup> − 5 × 10<sup>4</sup>"),
+    result: "ق = 95 × 10<sup>4</sup> = 9.5 × 10<sup>5</sup> نيوتن" },
+  { label: "مثال (5)",
+    q: "صاروخ كتلته 5 طن وسرعة انطلاقه 200 م/ث. احسب كمية تحرك الصاروخ.",
+    solution: SOL("ك ص = 5 × 10<sup>3</sup> كجم ، ع ص = 200 م/ث", "كمية تحرك الصاروخ " + T("كت", "ص"), T("كت", "ص") + " = " + T("ك", "ص") + " × " + T("ع", "ص"),
+      T("كت", "ص") + " = 5 × 10<sup>3</sup> × 200"),
+    result: T("كت", "ص") + " = 10<sup>6</sup> كجم.م/ث" },
+  { label: "مثال (6)",
+    q: "صاروخ كتلته 5 طن، والقوة التي يصعد بها لأعلى 95 × 10<sup>4</sup> نيوتن. احسب العجلة التي يصعد بها الصاروخ.",
+    solution: SOL("ق = 95 × 10<sup>4</sup> نيوتن ، ك ص = 5 × 10<sup>3</sup> كجم", "العجلة (جـ)", "جـ = " + frac("ق", T("ك", "ص")),
+      "جـ = " + frac("95 × 10<sup>4</sup>", "5 × 10<sup>3</sup>")),
+    result: "جـ = 190 م/ث²" }
+];
+ex3.forEach((e, i) => { L3.laws[i].example = e; });
+
+const M3 = [2, 4, 5, 6, 8];
+const g3 = [
+  () => { const M = rndPick(M3), r = rndPick([100, 200, 250, 400, 500]), v = rndPick([1, 2, 3, 4, 5]), a = r6(r * v / M);
+    return mkQ("صاروخ كتلته " + M + " طن، عند إقلاعه يقذف غازات ساخنة بمعدل " + r + " كجم في الثانية بسرعة " + v + " كم/ث. سرعة انطلاق الصاروخ تساوي ......... م/ث",
+      "ك ص = " + M + " × 10<sup>3</sup> كجم ، ع غ = " + v + " × 10<sup>3</sup> م/ث ← ع ص = (ك غ × ع غ) ÷ ك ص = (" + r + " × " + v + " × 10<sup>3</sup>) ÷ (" + M + " × 10<sup>3</sup>) = " + nf(a) + " م/ث",
+      a, [r6(a * 1000), r6(a / 1000), r6(a * 10)], "sci", SOL("ك ص = " + M + " × 10<sup>3</sup> كجم ، ك غ = " + r + " كجم ، ز = 1 ث ، ع غ = " + v + " × 10<sup>3</sup> م/ث", "سرعة انطلاق الصاروخ " + T("ع", "ص"), T("ك", "ص") + " × " + T("ع", "ص") + " = " + T("ك", "غ") + " × " + T("ع", "غ"), T("ع", "ص") + " = (" + r + " × " + v + " × 10<sup>3</sup>) ÷ (" + M + " × 10<sup>3</sup>)"), T("ع", "ص") + " = " + nf(a) + " م/ث"); },
+  () => { const r = rndPick([100, 200, 250, 400, 500]), v = rndPick([1, 2, 3, 4, 5]), a = r * v * 1000;
+    return mkQ("صاروخ يقذف غازات ساخنة من محركه بمعدل " + r + " كجم في الثانية بسرعة " + v + " كم/ث. قوة دفع الصاروخ تساوي ......... نيوتن",
+      "ق د = (ك غ × ع غ) ÷ ز = (" + r + " × " + v + " × 10<sup>3</sup>) ÷ 1 = " + sciF(a) + " نيوتن",
+      a, [r6(a / 1000), r6(a * 10), r6(a / 10)], "sci", SOL("ك غ = " + r + " كجم ، ز = 1 ث ، ع غ = " + v + " × 10<sup>3</sup> م/ث", "قوة دفع الصاروخ " + T("ق", "د"), T("ق", "د") + " = " + frac(T("ك", "غ") + " × " + T("ع", "غ"), "ز"), T("ق", "د") + " = (" + r + " × " + v + " × 10<sup>3</sup>) ÷ 1"), T("ق", "د") + " = " + sciF(a) + " نيوتن"); },
+  () => { const M = rndPick([2, 4, 5, 6, 8, 10]), a = M * 1e4;
+    return mkQ("وزن صاروخ كتلته " + M + " طن (د = 10 م/ث²) يساوي ......... نيوتن",
+      "ك ص = " + M + " × 10<sup>3</sup> كجم ← و = ك ص × د = " + M + " × 10<sup>3</sup> × 10 = " + sciF(a) + " نيوتن",
+      a, [M * 10, r6(a * 10), r6(a / 10)], "sci", SOL("ك ص = " + M + " × 10<sup>3</sup> كجم ، د = 10 م/ث²", "وزن الصاروخ (و)", "و = " + T("ك", "ص") + " × د", "و = " + M + " × 10<sup>3</sup> × 10"), "و = " + sciF(a) + " نيوتن"); },
+  () => { const M = rndPick(M3), r = rndPick([100, 200, 250, 400, 500]), v = rndPick([1, 2, 3, 4, 5]), fd = r * v * 1000, w = M * 1e4, a = fd - w;
+    return mkQ("صاروخ قوة دفعه " + sciF(fd) + " نيوتن ووزنه " + sciF(w) + " نيوتن. القوة التي يصعد بها الصاروخ لأعلى تساوي ......... نيوتن",
+      "ق = ق د − و = " + sciF(fd) + " − " + sciF(w) + " = " + sciF(a) + " نيوتن",
+      a, [fd + w, fd, w], "sci", SOL(T("ق", "د") + " = " + sciF(fd) + " نيوتن ، و = " + sciF(w) + " نيوتن", "القوة التي يصعد بها الصاروخ (ق)", "ق = " + T("ق", "د") + " − و", "ق = " + sciF(fd) + " − " + sciF(w)), "ق = " + sciF(a) + " نيوتن"); },
+  () => { const M = rndPick(M3), v = rndPick([50, 100, 150, 200, 250, 300]), a = M * 1000 * v;
+    return mkQ("صاروخ كتلته " + M + " طن وسرعة انطلاقه " + v + " م/ث. كمية تحركه تساوي ......... كجم.م/ث",
+      "ك ص = " + M + " × 10<sup>3</sup> كجم ← كت ص = ك ص × ع ص = " + M + " × 10<sup>3</sup> × " + v + " = " + sciF(a) + " كجم.م/ث",
+      a, [M * v, r6(a * 10), r6(a / 10)], "sci", SOL("ك ص = " + M + " × 10<sup>3</sup> كجم ، ع ص = " + v + " م/ث", "كمية تحرك الصاروخ " + T("كت", "ص"), T("كت", "ص") + " = " + T("ك", "ص") + " × " + T("ع", "ص"), T("كت", "ص") + " = " + M + " × 10<sup>3</sup> × " + v), T("كت", "ص") + " = " + sciF(a) + " كجم.م/ث"); },
+  () => { const M = rndPick(M3), c = rndPick([20, 30, 50, 60, 80, 90, 120, 150]), F = M * 1000 * c;
+    return mkQ("صاروخ كتلته " + M + " طن، والقوة التي يصعد بها لأعلى " + sciF(F) + " نيوتن. العجلة التي يصعد بها تساوي ......... م/ث²",
+      "ك ص = " + M + " × 10<sup>3</sup> كجم ← جـ = ق ÷ ك ص = " + sciF(F) + " ÷ (" + M + " × 10<sup>3</sup>) = " + c + " م/ث²",
+      c, [c * 1000, r6(c / 10), c * 10], "sci", SOL("ق = " + sciF(F) + " نيوتن ، ك ص = " + M + " × 10<sup>3</sup> كجم", "العجلة (جـ)", "جـ = " + frac("ق", T("ك", "ص")), "جـ = " + sciF(F) + " ÷ (" + M + " × 10<sup>3</sup>)"), "جـ = " + c + " م/ث²"); }
+];
+L3.practice = L3.laws.map((law, i) => ({ title: "القانون " + (i + 1), formula: law.formula, gen: g3[i] }));
+
+const $ = (id) => document.getElementById(id);
+const letters = ["أ", "ب", "ج", "د"];
+let toastTimer;
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.hidden = true), 2000);
+}
+function getDone() { try { return JSON.parse(localStorage.getItem("ps_done")) || []; } catch (e) { return []; } }
+function setDone(list) { try { localStorage.setItem("ps_done", JSON.stringify(list)); } catch (e) {} }
+function go(h) { location.hash = h; }
+
+/* ---------- الصفحة الرئيسية: الوحدات ---------- */
+units.forEach((u) => {
+  const b = document.createElement("button");
+  b.className = "unit";
+  b.innerHTML = '<span class="num">' + u.id + '</span><span class="txt"><strong>' + u.title +
+    '</strong><small>الدروس والشرح والتدريبات</small></span><span class="arrow">‹</span>';
+  b.onclick = () => (u.lessons ? go("unit-" + u.id) : showToast("هذه الوحدة قريباً"));
+  $("unitsList").appendChild(b);
+});
+
+/* ---------- صفحة الوحدة ---------- */
+function renderUnit(u) {
+  const done = getDone();
+  const n = u.lessons.filter((l) => done.includes(u.id + "-" + l.id)).length;
+  const pct = Math.round((n / u.lessons.length) * 100);
+  $("unitTitle").textContent = u.full;
+  $("unitDesc").textContent = u.desc;
+  $("pct").textContent = pct + "%";
+  $("barFill").style.width = pct + "%";
+  const box = $("lessonsList"); box.innerHTML = "";
+  u.lessons.forEach((l) => {
+    const b = document.createElement("button");
+    b.className = "unit lesson" + (done.includes(u.id + "-" + l.id) ? " done" : "");
+    b.innerHTML = '<span class="num">' + l.id + '</span><span class="txt"><strong>' + l.title +
+      '</strong><small>شرح + أمثلة + تدريب</small></span><span class="arrow">‹</span>';
+    b.onclick = () => (l.ready ? go("lesson-" + u.id + "-" + l.id) : showToast("هذا الدرس قريباً"));
+    box.appendChild(b);
+  });
+}
+
+/* ---------- صفحة الدرس ---------- */
+const sbx = (s) => s.includes('class="sb"') ? s : s.replace(/(كت|ك|ع|ق)<sub>([^<]+)<\/sub>/g, '<span class="sb"><span>$1</span><small>$2</small></span>');
+function numFix(h) {
+  const t = '\\(*\\d[\\d.]*(?:<sup>\\d+<\\/sup>)?\\)*²?';
+  return h.replace(new RegExp('<svg[\\s\\S]*?<\\/svg>|' + t + '(?:\\s*[×÷]\\s*' + t + ')*', 'g'), (m) => m.charAt(0) === '<' ? m : '<bdi dir="ltr">' + m + '</bdi>');
+}
+function solutionHTML(s, fix) {
+  const f = fix ? numFix : (x) => x;
+  return '<ol class="sol">' + s.solution.map((r) => '<li><b>' + r[0] + ':</b> ' + f(r[1]) + '</li>').join("") +
+    '</ol><div class="result">الناتج: ' + f(s.result) + '</div>';
+}
+function startQuiz(el, g) {
+  const N = 10; let qs, i, score, wrong;
+  const fresh = () => {
+    qs = []; i = 0; score = 0; wrong = [];
+    for (let t = 0; qs.length < N && t < 200; t++) { const q = g.gen(); if (!qs.some((x) => x.q === q.q)) qs.push(q); }
+    show();
+  };
+  const show = () => {
+    if (i >= qs.length) return result();
+    const q = qs[i];
+    el.innerHTML = '<div class="qtop"><span>سؤال ' + (i + 1) + ' من ' + qs.length + '</span><span id="qs">' + score + ' ✅</span></div>' +
+      '<div class="qbar"><div style="width:' + (i / qs.length * 100) + '%"></div></div>' +
+      '<p class="qq">' + numFix(q.q) + '</p><div class="choices">' +
+      q.choices.map((ch, k) => '<button class="choice" data-k="' + k + '"><i>' + letters[k] + '</i>' + ch + '</button>').join("") +
+      '</div><div id="qfb"></div>';
+    el.querySelectorAll(".choice").forEach((b) => (b.onclick = () => choose(+b.dataset.k)));
+  };
+  const choose = (k) => {
+    const q = qs[i], ok = k === q.correct, bs = el.querySelectorAll(".choice");
+    bs.forEach((b) => (b.disabled = true));
+    bs[q.correct].classList.add("right");
+    if (ok) score++; else { bs[k].classList.add("wrong"); wrong.push(q); }
+    el.querySelector("#qs").textContent = score + " ✅";
+    el.querySelector("#qfb").innerHTML = '<div class="qfb ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "صحيح ✅" : "خطأ ❌") + '</b>' + (q.sol ? '<b>الحل خطوة بخطوة:</b>' + solutionHTML({ solution: q.sol, result: q.res }, true) : numFix(q.exp)) + '</div>' +
+      '<button class="btn-main" id="nextQ">' + (i + 1 < qs.length ? "التالي ›" : "عرض النتيجة") + '</button>';
+    el.querySelector("#nextQ").onclick = () => { i++; show(); window.scrollTo(0, 0); };
+  };
+  const result = () => {
+    const msg = score >= 8 ? "ممتاز! أتقنت القانون 👏" : score >= 5 ? "جيد، راجع أخطاءك وأعد المحاولة" : "تحتاج مراجعة القوانين وإعادة المحاولة";
+    el.innerHTML = '<div class="scorebox"><div class="bigscore">' + score + '/' + qs.length + '</div><p>' + msg + '</p></div>' +
+      (wrong.length ? '<h3 class="revh">راجع أخطاءك:</h3>' + wrong.map((q) => '<div class="rev"><p class="rq">' + numFix(q.q) + '</p><p>الصحيح: <b>' + q.choices[q.correct] + '</b></p><p class="muted">' + numFix(q.exp) + '</p></div>').join("") : '<p class="muted" style="text-align:center">لا توجد أخطاء، إجاباتك كلها صحيحة!</p>') +
+      '<button class="btn-main" id="again">إعادة بأسئلة جديدة</button><button class="btn-outline" id="toHome">القائمة الرئيسية</button>';
+    el.querySelector("#again").onclick = () => { fresh(); window.scrollTo(0, 0); };
+    el.querySelector("#toHome").onclick = () => go("home");
+    window.scrollTo(0, 0);
+  };
+  fresh();
+}
+function practiceHTML(groups) {
+  return '<div class="stabs">' + groups.map((g, i) => '<button class="stab' + (i ? '' : ' on') + '" data-s="s' + i + '">' + g.title + '</button>').join("") + '</div>' +
+    groups.map((g, i) => '<div class="spanel" id="s' + i + '"' + (i ? ' hidden' : '') + '><div class="formula sm">' + g.formula + '</div>' +
+      (g.gen ? '<div class="quiz" id="qz' + i + '"></div>' : g.questions.map((q, k) => '<section class="box pq"><h4>سؤال ' + (k + 1) + '</h4><p class="q">' + numFix(q.q) + '</p>' + (q.choices ? '<div class="choices">' + q.choices.map((ch, j) => '<button class="choice" data-k="' + j + '"><i>' + letters[j] + '</i>' + ch + '</button>').join("") + '</div><p class="fb" hidden></p>' : '<button class="btn-sec showsol">اعرض الحل خطوة بخطوة</button>') + '<div class="solution" hidden><h4>الحل</h4>' + solutionHTML(q, true) + '</div></section>').join("")) + '</div>').join("");
+}
+function renderLesson(u, l) {
+  const c = lessonContent[u.id + "-" + l.id];
+  $("lessonCrumbUnit").textContent = u.full;
+  $("lessonCrumbUnit").onclick = () => go("unit-" + u.id);
+  $("backLesson").onclick = () => go("unit-" + u.id);
+  $("lessonTitle").textContent = l.title;
+  $("lessonName").textContent = l.name;
+  let html = "";
+  c.laws.forEach((law, i) => {
+    const ex = law.example;
+    const exBlock = (ex, e) => (ex ? '<div class="example" data-i="' + i + '" data-e="' + e + '"><h4>' + (ex.label || 'مثال') + '</h4><p class="q">' + (ex.label ? numFix(ex.q) : ex.q) + '</p>' +
+      (ex.choices ? '<div class="choices">' + ex.choices.map((ch, k) => '<button class="choice" data-k="' + k + '"><i>' + letters[k] + '</i>' + ch + '</button>').join("") + '</div>' : '') +
+      '<p class="fb" hidden></p><button class="btn-sec showsol">اعرض الحل خطوة بخطوة</button>' +
+      '<div class="solution" hidden><h4>الحل</h4>' + solutionHTML(ex, !!ex.label) + '</div></div>' : '');
+    html += '<section class="box"><h3>' + law.title + '</h3>' +
+      (law.steps ? '<div class="steps">' + law.steps.map((s, k) => '<div class="step"><span>' + (k + 1) + '</span><p><b>' + s[0] + '</b> ' + s[1] + '</p></div>').join("") +
+      '<div class="step"><span>3</span><p><b>القانون</b></p></div></div>' : '') +
+      '<div class="formula' + (law.small ? ' sm2' : '') + '">' + sbx(law.formula) + '</div>' +
+      (law.unit ? '<p class="unit-line">الوحدة: ' + law.unit + '</p>' : '') +
+      (law.note ? '<p class="unit-line">ملاحظة: ' + law.note + '</p>' : '') +
+      (law.use ? '<p class="use">📌 كيف نستخدم القانون: ' + law.use + '</p>' : '') +
+      exBlock(ex, "") + exBlock(law.example2, "2") + '</section>';
+  });
+  const mist = '<section class="box warn"><h3>⚠️ الأخطاء الشائعة</h3>' + (c.mistakes || []).map((m, k) =>
+    '<div class="mistake"><h4>' + (k + 1) + '. ' + m.title + '</h4>' +
+    (m.wrong ? '<p class="bad">❌ الخطأ: ' + m.wrong + '</p><p class="good">✅ الصحيح: ' + m.right + '</p>' : '<p class="good">ℹ️ المعلومة: ' + m.info + '</p>') +
+    '<p class="rule">القاعدة: ' + m.rule + '</p></div>').join("") + (c.mistakes ? '' : '<p class="muted">لا توجد أخطاء شائعة مضافة لهذا الدرس بعد.</p>') + '</section>';
+  html += '<button class="btn-main" id="finishBtn"></button>';
+  const practice = c.practice ? practiceHTML(c.practice) : '<section class="box empty"><p>📝</p><h3>التدريب</h3><p class="muted">سيتم إضافة أسئلة ومسائل حول الدرس هنا قريباً.</p></section>';
+  $("lessonBody").innerHTML =
+    '<div class="tabs" role="tablist">' +
+      '<button class="tab on" data-t="p1">📖 الدرس</button>' +
+      '<button class="tab" data-t="p2">✏️ التدريب</button>' +
+      '<button class="tab" data-t="p3">⚠️ الأخطاء الشائعة</button></div>' +
+    '<div class="panel" id="p1">' + html + '</div>' +
+    '<div class="panel" id="p2" hidden>' + practice + '</div>' +
+    '<div class="panel" id="p3" hidden>' + mist + '</div>';
+  document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+    document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== t.dataset.t));
+    window.scrollTo(0, 0);
+  });
+
+  const key = u.id + "-" + l.id;
+  const fin = $("finishBtn");
+  const paint = () => { const d = getDone().includes(key); fin.textContent = d ? "✓ تم إنهاء الدرس" : "أنهيت الدرس ✓"; fin.classList.toggle("is-done", d); };
+  paint();
+  fin.onclick = () => {
+    let d = getDone();
+    if (!d.includes(key)) { d.push(key); setDone(d); showToast("أحسنت! تم حفظ تقدمك"); }
+    paint();
+  };
+  document.querySelectorAll(".stab").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".stab").forEach((x) => x.classList.toggle("on", x === t));
+    document.querySelectorAll(".spanel").forEach((p) => (p.hidden = p.id !== t.dataset.s));
+  });
+  document.querySelectorAll(".pq .showsol").forEach((b) => b.onclick = () => { const s = b.nextElementSibling; s.hidden = !s.hidden; });
+  if (c.practice) c.practice.forEach((g, i) => { if (g.questions) document.querySelectorAll("#s" + i + " .pq").forEach((el, k) => {
+    const q = g.questions[k]; if (!q.choices) return;
+    const bs = el.querySelectorAll(".choice"), fb = el.querySelector(".fb");
+    bs.forEach((b) => b.onclick = () => {
+      const x = +b.dataset.k; bs.forEach((y) => y.disabled = true);
+      bs[q.correct].classList.add("right"); if (x !== q.correct) b.classList.add("wrong");
+      fb.hidden = false; fb.className = "fb " + (x === q.correct ? "ok" : "no");
+      fb.textContent = x === q.correct ? "إجابة صحيحة 👏" : "إجابة غير صحيحة، راجع الحل بالأسفل";
+      el.querySelector(".solution").hidden = false;
+    });
+  }); });
+  if (c.practice) c.practice.forEach((g, i) => { if (g.gen) startQuiz($("qz" + i), g); });
+  document.querySelectorAll(".example").forEach((el) => {
+    const ex = c.laws[+el.dataset.i][el.dataset.e === "2" ? "example2" : "example"];
+    const sol = el.querySelector(".solution"), fb = el.querySelector(".fb");
+    el.querySelector(".showsol").onclick = () => { sol.hidden = !sol.hidden; };
+    el.querySelectorAll(".choice").forEach((b) => b.onclick = () => {
+      const k = +b.dataset.k;
+      el.querySelectorAll(".choice").forEach((x) => x.disabled = true);
+      el.querySelectorAll(".choice")[ex.correct].classList.add("right");
+      if (k !== ex.correct) b.classList.add("wrong");
+      fb.hidden = false; fb.className = "fb " + (k === ex.correct ? "ok" : "no");
+      fb.textContent = k === ex.correct ? "إجابة صحيحة 👏" : "إجابة غير صحيحة، راجع الحل بالأسفل";
+      sol.hidden = false;
+    });
+  });
+}
+
+/* ---------- التنقل ---------- */
+const views = ["welcome", "home", "unit", "lesson"];
+function show(v) { views.forEach((x) => ($(x).hidden = x !== v)); window.scrollTo(0, 0); }
+function route() {
+  const h = location.hash.slice(1), p = h.split("-");
+  if (p[0] === "home") return show("home");
+  if (p[0] === "unit") { const u = units.find((x) => x.id == p[1]); if (u && u.lessons) { renderUnit(u); return show("unit"); } }
+  if (p[0] === "lesson") {
+    const u = units.find((x) => x.id == p[1]), l = u && u.lessons && u.lessons.find((x) => x.id == p[2]);
+    if (l && l.ready) { renderLesson(u, l); return show("lesson"); }
+  }
+  show("welcome");
+}
+window.addEventListener("hashchange", route);
+$("backHome").onclick = () => go("");
+$("backUnit").onclick = () => go("home");
+$("startBtn").onclick = () => go("home");
+$("logoBtn").onclick = () => go("");
+$("unitsCard").onclick = () => $("unitsTitle").scrollIntoView({ behavior: "smooth" });
+document.querySelectorAll(".crumb-home").forEach((b) => (b.onclick = () => go("home")));
+$("crumbUnit").onclick = () => go("unit-1");
+$("quizBtn").onclick = () => showToast("اختبار الوحدة قريباً");
+route();
+</script>
+<script>
+(function(){
+  var bar=document.getElementById("installBar");
+  if(!bar)return;
+  var standalone=false;
+  try{standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}catch(e){}
+  if(standalone||/wv\)|TWA/i.test(navigator.userAgent)&&false){return;}
+  var closed=false;try{closed=sessionStorage.getItem("barClosed")==="1";}catch(e){}
+  if(closed)return;
+  var ua=navigator.userAgent||"";
+  if(/Instagram|FBAN|FBAV/i.test(ua)){document.getElementById("igMsg").hidden=false;}
+  var dp=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;document.getElementById("installBtn").hidden=false;});
+  document.getElementById("installBtn").onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;document.getElementById("installBtn").hidden=true;});};
+  document.getElementById("closeBar").onclick=function(){bar.hidden=true;try{sessionStorage.setItem("barClosed","1");}catch(e){}};
+  if(/Android/i.test(ua)){bar.hidden=false;}
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
